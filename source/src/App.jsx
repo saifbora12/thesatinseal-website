@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import InviteScene, { EmbossDefs, seg, clamp } from './InviteScene.jsx';
 import { THEMES, OCCASIONS } from './themes.js';
 import Designer from './Designer.jsx';
+import ScrollInvite, { SCROLLS } from './Scroll.jsx';
 import { PromoBar, PromoPanel, CopyCode, salePrice, promoOn, fmt, PROMO } from './promo.jsx';
 import { useScrollProgress, usePageProgress, useInView, useTween, useCountUp, useNow, useTilt, useMagnet } from './hooks.js';
 
@@ -96,7 +97,7 @@ function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => { const on = () => setScrolled(scrollY > 30); on(); addEventListener('scroll', on, { passive: true }); return () => removeEventListener('scroll', on); }, []);
-  const links = [['Design yours', '#design'], ['Collection', '#collection'], ['Features', '#features'], ['Pricing', '#pricing'], ['FAQ', '#faq']];
+  const links = [['Design yours', '#design'], ['Collection', '#collection'], ['Grand Scroll', '#grand-scroll'], ['Features', '#features'], ['Pricing', '#pricing'], ['FAQ', '#faq']];
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled ? 'pb-2' : 'pb-4'}`}>
       <PromoBar />
@@ -313,6 +314,65 @@ function Collection({ onOpen }) {
       </div>
       <Reveal className="mt-14 text-center text-plum/60">Want your own colours, pattern and font? <a href="#design" className="font-semibold text-plum underline decoration-gold decoration-2 underline-offset-4">Design your own</a> in our studio, live, in minutes.</Reveal>
     </section>
+  );
+}
+
+
+/* ------------------------------------------------------------------ */
+function GrandScroll() {
+  const [i, setI] = useState(0);
+  const v = SCROLLS[i];
+  const box = useRef(null);
+  const [h, setH] = useState(600);
+  useLayoutEffect(() => { const on = () => box.current && setH(box.current.clientHeight); on(); addEventListener('resize', on); return () => removeEventListener('resize', on); }, []);
+  const parts = ['Tap the wax seal and the doors open', 'Names, date and a live countdown', 'The day’s schedule with maps', 'Dress code with a colour palette', 'Your photos in a swipeable gallery', 'Gift list, RSVP and a thank-you'];
+  return (
+    <section id="grand-scroll" className="relative overflow-hidden px-5 py-24 md:py-32" style={{ background: `linear-gradient(180deg, transparent, ${v.c.dark}14 30%, ${v.c.dark}14 70%, transparent)`, transition: 'background .8s' }}>
+      <SectionHead kicker="New · The Grand Scroll" title="A whole invitation in one link" sub="Your guests open the doors, then scroll through everything: the schedule, dress code, your photos, gifts and RSVP. Made for every celebration." />
+      <div className="-mx-5 mb-10 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
+        <div className="mx-auto flex w-max gap-1 rounded-full bg-white/60 p-1.5 shadow-inner backdrop-blur">
+          {SCROLLS.map((s, k) => (
+            <button key={s.id} onClick={() => setI(k)} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-300 ${k === i ? 'text-ivory' : 'text-plum/70 hover:text-plum'}`} style={k === i ? { background: s.c.dark } : undefined}>{s.label}</button>
+          ))}
+        </div>
+      </div>
+      <div className="mx-auto flex max-w-5xl flex-col items-center gap-10 md:flex-row md:items-center md:justify-center md:gap-16">
+        <div className="relative aspect-[9/19.5] h-[min(78svh,680px)]">
+          <Phone className="h-full w-full">
+            <div ref={box} className="absolute inset-0 overflow-y-auto overscroll-contain [scrollbar-width:none]">
+              <ScrollInvite key={v.id} v={v} scrollRoot={box} height={h} />
+            </div>
+          </Phone>
+        </div>
+        <div className="max-w-sm text-center md:text-left">
+          <div className="text-[11px] font-semibold uppercase tracking-[.3em] text-mauve">{v.label} · Live demo</div>
+          <div className="mt-1 font-serif text-5xl text-plum">{v.name}</div>
+          <p className="mt-3 text-plum/65">Tap the seal on the phone, then scroll inside it, exactly as your guests will. Every word, colour and section can be changed to suit you.</p>
+          <ul className="mt-6 space-y-2 text-left text-plum/80">
+            {parts.map(p => <li key={p} className="flex gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />{p}</li>)}
+          </ul>
+          <div className="mt-8 flex flex-wrap justify-center gap-3 md:justify-start">
+            <Button href={`#scroll/${v.id}`}>Open full screen</Button>
+            <Button href="#pricing" variant="gold">Choose a plan</Button>
+          </div>
+          <p className="mt-4 text-xs text-plum/50">Available on every plan. RSVP, photos and music come with Signature and Bespoke.</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ScrollPage({ id }) {
+  const v = SCROLLS.find(s => s.id === id) || SCROLLS[0];
+  useEffect(() => { scrollTo(0, 0); document.title = `${v.name} · The Grand Scroll · The Satin Seal`; }, [v.id]);
+  return (
+    <div className="min-h-screen" style={{ background: v.c.dark2 }}>
+      <div className="mx-auto max-w-[480px] shadow-[0_0_80px_rgba(0,0,0,.5)]"><ScrollInvite key={v.id} v={v} /></div>
+      <div className="fixed inset-x-0 bottom-4 z-50 flex justify-center gap-2 px-4">
+        <a href="#grand-scroll" className="rounded-full bg-black/55 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur">← The Satin Seal</a>
+        <a href="#pricing" className="rounded-full px-4 py-2.5 text-xs font-semibold text-black" style={{ background: v.c.accent }}>Get this design</a>
+      </div>
+    </div>
   );
 }
 
@@ -659,13 +719,16 @@ function CursorGlow() {
 
 export default function App() {
   const [studio, setStudio] = useState(() => location.hash.startsWith('#design'));
-  useEffect(() => { const on = () => setStudio(location.hash.startsWith('#design')); addEventListener('hashchange', on); return () => removeEventListener('hashchange', on); }, []);
+  const [scroll, setScroll] = useState(() => location.hash.startsWith('#scroll/') ? location.hash.slice(8) : null);
+  useEffect(() => { const on = () => { setStudio(location.hash.startsWith('#design')); setScroll(location.hash.startsWith('#scroll/') ? location.hash.slice(8) : null); }; addEventListener('hashchange', on); return () => removeEventListener('hashchange', on); }, []);
+  if (scroll) return <ScrollPage id={scroll} />;
   if (studio) return (<><EmbossDefs /><Designer onClose={() => { history.replaceState(null, '', location.pathname + location.search); setStudio(false); scrollTo(0, 0); }} /></>);
   return <Site />;
 }
 
 function Site() {
   const [demo, setDemo] = useState(null);
+  useEffect(() => { if (location.hash.length > 1 && !location.hash.startsWith('#scroll/')) setTimeout(() => { try { document.querySelector(location.hash)?.scrollIntoView(); } catch (e) {} }, 350); }, []);
   const page = usePageProgress();
   return (
     <div className="relative min-h-screen bg-ivory font-sans text-plum antialiased selection:bg-gold/40">
@@ -678,6 +741,7 @@ function Site() {
         <Marquee />
         <PromoPanel />
         <Collection onOpen={setDemo} />
+        <GrandScroll />
         <Features />
         <How />
         <Pricing />
