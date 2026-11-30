@@ -1,0 +1,58 @@
+# Invitation backend
+
+Real customer invitations, RSVPs and guest lists run on a free Google Apps Script web app attached to a Google Sheet in thesatinseal@gmail.com.
+
+The website repo is public, so it never holds customer details. It only knows each invitation's random code. The details, the replies and the photos all live in the Google account.
+
+## Links customers get
+- Invitation for guests: `https://thesatinseal.co.uk/i/<code>`
+- Private guest list for the host: `https://thesatinseal.co.uk/g/<code>/<hostKey>`
+
+`404.html` turns these short links into the site's `#i/…` and `#g/…` routes.
+
+## One-time setup (about 5 minutes; needs Saif's Google sign-in)
+1. Signed in as thesatinseal@gmail.com, create a Google Sheet called **The Satin Seal – Invitations**.
+2. Open **Extensions → Apps Script**, paste in `Code.gs` and save.
+3. Run `setup` once and approve Google's permission screen. Saif does this step. The script asks for access to its own sheet, to send email and to store photos in Drive.
+4. Deploy it with **Deploy → New deployment → Web app**:
+   - Execute as: **Me**
+   - Who has access: **Anyone**
+5. Copy the web-app URL into `source/src/api.js` as `API`, then rebuild and push.
+6. Under **Triggers**, add a daily time-driven trigger for `tidy`. It deletes guest replies once an invitation's `deleteAfter` date has passed.
+
+The admin key is in **Project Settings → Script properties → ADMIN_KEY**. Keep it out of the repo.
+
+## Making a customer's invitation
+POST JSON as `text/plain` to the web-app URL:
+
+```json
+{ "a": "save", "key": "<ADMIN_KEY>", "hostEmail": "couple@example.com", "deleteAfter": "2027-10-10",
+  "config": { "design": "nikah", "title": ["Sara", "Yusuf"], "mono": "S&Y",
+              "date": "2027-07-10T13:00:00", "venue": "Bolton Banqueting Suite, Bolton",
+              "schedule": [["13:00", "Nikah", "Bolton Central Mosque", "rings", "Bolton Central Mosque, Bolton"]],
+              "story": null, "gifts": null } }
+```
+
+It returns the invitation link and the guest-list link. To update an invitation, send `"code"` with the new config; the link stays the same.
+
+How `config` works:
+- `design` picks a Grand Scroll base (`wedding`, `nikah`, `christmas`, `eid`, `diwali`, `birthday`, `newyear`, `baby`).
+- Only the fields that differ need sending. Nested fields (`c`, `arch`, `dress`, `story`, `gifts`, `rsvp`) are merged with the design's own.
+- Set a section to `null` to hide it. On the Essential plan, set `"rsvp": null, "story": null`.
+- `story.photos` is a list of image URLs.
+- `gifts.url` is the gift-list link.
+- A fifth item in a schedule row is that event's own map search.
+- `unbranded: true` hides the "Made with The Satin Seal" line.
+
+Photos: `{ "a": "photo", "key": "…", "data": "<base64>", "type": "image/jpeg" }` returns a URL to put in `story.photos`.
+
+To switch an invitation off: `{ "a": "off", "key": "…", "code": "…" }`.
+
+## Testing locally
+`node mock.js Code.gs` runs this script against in-memory stand-ins for the Sheet, mail and lock services. The harness is `mock.js` in this folder. A Playwright click-through checked:
+- the invite opens
+- an RSVP is saved and emailed
+- the guest list shows the RSVP
+- a wrong host key is refused
+- a bad code shows a friendly message
+- the demos still work

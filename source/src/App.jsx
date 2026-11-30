@@ -3,6 +3,7 @@ import InviteScene, { EmbossDefs, seg, clamp } from './InviteScene.jsx';
 import { THEMES, OCCASIONS } from './themes.js';
 import Designer from './Designer.jsx';
 import ScrollInvite, { SCROLLS } from './Scroll.jsx';
+import { LiveInvite, GuestList } from './Live.jsx';
 import { PromoBar, PromoPanel, CopyCode, salePrice, promoOn, fmt, PROMO } from './promo.jsx';
 import { useScrollProgress, usePageProgress, useInView, useTween, useCountUp, useNow, useTilt, useMagnet } from './hooks.js';
 
@@ -720,7 +721,11 @@ function CursorGlow() {
 export default function App() {
   const [studio, setStudio] = useState(() => location.hash.startsWith('#design'));
   const [scroll, setScroll] = useState(() => location.hash.startsWith('#scroll/') ? location.hash.slice(8) : null);
-  useEffect(() => { const on = () => { setStudio(location.hash.startsWith('#design')); setScroll(location.hash.startsWith('#scroll/') ? location.hash.slice(8) : null); }; addEventListener('hashchange', on); return () => removeEventListener('hashchange', on); }, []);
+  const [live, setLive] = useState(() => location.hash);
+  useEffect(() => { const on = () => { setStudio(location.hash.startsWith('#design')); setScroll(location.hash.startsWith('#scroll/') ? location.hash.slice(8) : null); setLive(location.hash); }; addEventListener('hashchange', on); return () => removeEventListener('hashchange', on); }, []);
+  const inv = live.match(/^#i\/([\w-]+)/), guests = live.match(/^#g\/([\w-]+)\/([\w-]+)/);
+  if (inv) return <LiveInvite code={inv[1]} />;
+  if (guests) return <GuestList code={guests[1]} hostKey={guests[2]} />;
   if (scroll) return <ScrollPage id={scroll} />;
   if (studio) return (<><EmbossDefs /><Designer onClose={() => { history.replaceState(null, '', location.pathname + location.search); setStudio(false); scrollTo(0, 0); }} /></>);
   return <Site />;

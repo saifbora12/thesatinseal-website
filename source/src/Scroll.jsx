@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { sealPoints } from './motifs.js';
+import { sendRsvp, hasApi } from './api.js';
 
 /* ------------------------------------------------------------------ */
 /*  THE GRAND SCROLL – a whole invitation "website" in one link.       */
@@ -326,13 +327,13 @@ function Schedule({ v }) {
     <div style={{ ...rise(on, .05), marginBottom: 22 }}><Divider color={c.accent} /></div>
     <div style={{ background: c.light, color: c.ink, borderRadius: 14, padding: '26px 20px 10px', position: 'relative' }}>
       <div style={{ position: 'absolute', left: 82, top: 30, bottom: 30, width: 1, background: `${c.accent}`, transformOrigin: 'top', transform: on ? 'scaleY(1)' : 'scaleY(0)', transition: 'transform 1.6s .3s ease' }} />
-      {v.schedule.map(([t, what, where, ic], i) => <div key={i} style={{ ...rise(on, .3 + i * .18), display: 'flex', alignItems: 'flex-start', gap: 16, marginBottom: 22 }}>
+      {v.schedule.map(([t, what, where, ic, mapq], i) => <div key={i} style={{ ...rise(on, .3 + i * .18), display: 'flex', alignItems: 'flex-start', gap: 16, marginBottom: 22 }}>
         <div style={{ width: 50, textAlign: 'right', fontFamily: SERIF, fontStyle: 'italic', fontSize: 16, paddingTop: 2, fontVariantNumeric: 'lining-nums' }}>{t}</div>
         <div style={{ width: 9, height: 9, borderRadius: 9, background: c.light, border: `1.5px solid ${c.accent}`, marginTop: 6, position: 'relative', zIndex: 1, flex: 'none' }} />
         <div style={{ flex: 1 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Icon k={ic} color={c.accent} /><span style={{ fontFamily: SERIF, fontSize: 19, lineHeight: 1.1 }}>{what}</span></div>
           <div style={{ fontFamily: SANS, fontSize: 11, opacity: .65, marginTop: 3 }}>{where}</div>
-          <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.venue)}`} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: 5, fontFamily: SANS, fontSize: 8.5, letterSpacing: '.2em', color: c.ink, borderBottom: `1px solid ${c.accent}`, textDecoration: 'none' }}>VIEW ON MAP</a>
+          <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapq || v.venue)}`} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: 5, fontFamily: SANS, fontSize: 8.5, letterSpacing: '.2em', color: c.ink, borderBottom: `1px solid ${c.accent}`, textDecoration: 'none' }}>VIEW ON MAP</a>
         </div>
       </div>)}
     </div>
@@ -353,18 +354,20 @@ function Dress({ v }) {
 
 function Story({ v }) {
   const { c } = v; const [ref, on] = useReveal(.2);
-  const scenes = [0, 1, 2, 3];
+  const photos = v.story.photos || [];
+  const scenes = photos.length ? photos.map((_, i) => i) : [0, 1, 2, 3];
   return <section ref={ref} style={{ background: c.dark, color: c.light, padding: '52px 0 46px', textAlign: 'center', overflow: 'hidden' }}>
     <div style={{ ...rise(on), fontFamily: SERIF, fontSize: 30 }}>{v.story.title}</div>
     <p style={{ ...rise(on, .1), fontFamily: SERIF, fontSize: 17, lineHeight: 1.45, opacity: .8, margin: '10px 30px 22px' }}>{v.story.text}</p>
     <div style={{ display: 'flex', gap: 12, overflowX: 'auto', scrollSnapType: 'x mandatory', padding: '0 40px 10px', scrollbarWidth: 'none' }}>
       {scenes.map(i => <div key={i} style={{ ...rise(on, .2 + i * .1), flex: '0 0 72%', scrollSnapAlign: 'center', aspectRatio: '3/4', borderRadius: '999px 999px 10px 10px', position: 'relative', overflow: 'hidden', boxShadow: `inset 0 0 0 1px ${c.accent}66`,
         background: [`linear-gradient(170deg, ${c.bloom}55, ${c.dark2})`, `linear-gradient(200deg, ${c.accent}55, ${c.dark2})`, `linear-gradient(160deg, ${c.leaf}66, ${c.dark2})`, `linear-gradient(190deg, ${c.light}44, ${c.dark2})`][i] }}>
+        {photos.length ? <img src={photos[i]} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /> : <>
         <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', opacity: .55 }}><Icon k={['star', 'gift', 'music', 'glass'][i]} color={c.light} /></div>
-        <div style={{ position: 'absolute', bottom: 14, left: 0, right: 0, fontFamily: SANS, fontSize: 8.5, letterSpacing: '.25em', color: c.light, opacity: .7 }}>YOUR PHOTO HERE</div>
+        <div style={{ position: 'absolute', bottom: 14, left: 0, right: 0, fontFamily: SANS, fontSize: 8.5, letterSpacing: '.25em', color: c.light, opacity: .7 }}>YOUR PHOTO HERE</div></>}
       </div>)}
     </div>
-    <div style={{ fontFamily: SANS, fontSize: 9, letterSpacing: '.25em', color: c.accent, marginTop: 8 }}>SWIPE →</div>
+    {scenes.length > 1 && <div style={{ fontFamily: SANS, fontSize: 9, letterSpacing: '.25em', color: c.accent, marginTop: 8 }}>SWIPE →</div>}
   </section>;
 }
 
@@ -374,7 +377,8 @@ function Gifts({ v }) {
     <div style={{ ...rise(on) }}><Icon k="gift" color={c.accent} /></div>
     <div style={{ ...rise(on, .1), fontFamily: SERIF, fontSize: 28, marginTop: 6 }}>{v.gifts.title}</div>
     <p style={{ ...rise(on, .2), fontFamily: SERIF, fontSize: 17, lineHeight: 1.5, opacity: .82, margin: '10px 0 20px' }}>{v.gifts.text}</p>
-    <button onClick={() => setShow(s => !s)} style={{ ...rise(on, .3), fontFamily: SANS, fontSize: 10, letterSpacing: '.2em', textTransform: 'uppercase', color: c.light, background: 'transparent', border: `1px solid ${c.accent}`, borderRadius: 4, padding: '12px 20px', cursor: 'pointer' }}>{v.gifts.button}</button>
+    {v.gifts.url ? <a href={v.gifts.url} target="_blank" rel="noreferrer" style={{ ...rise(on, .3), display: 'inline-block', fontFamily: SANS, fontSize: 10, letterSpacing: '.2em', textTransform: 'uppercase', color: c.light, textDecoration: 'none', border: `1px solid ${c.accent}`, borderRadius: 4, padding: '12px 20px' }}>{v.gifts.button}</a>
+    : v.gifts.button && !v.code && <button onClick={() => setShow(s => !s)} style={{ ...rise(on, .3), fontFamily: SANS, fontSize: 10, letterSpacing: '.2em', textTransform: 'uppercase', color: c.light, background: 'transparent', border: `1px solid ${c.accent}`, borderRadius: 4, padding: '12px 20px', cursor: 'pointer' }}>{v.gifts.button}</button>}
     {show && <div style={{ marginTop: 14, fontFamily: SERIF, fontStyle: 'italic', fontSize: 15, color: c.accent }}>Your own link or details go here.</div>}
   </section>;
 }
@@ -382,6 +386,15 @@ function Gifts({ v }) {
 function Rsvp({ v }) {
   const { c } = v; const [ref, on] = useReveal(.2);
   const [name, setName] = useState(''), [yes, setYes] = useState(null), [n, setN] = useState(1), [note, setNote] = useState(''), [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false), [err, setErr] = useState('');
+  const submit = async (e) => {
+    e.preventDefault(); if (!name.trim() || yes === null || busy) return;
+    if (!v.code || !hasApi()) { setSent(true); return; } // demo: nothing is sent
+    setBusy(true); setErr('');
+    try { await sendRsvp(v.code, { name: name.trim(), yes, n: yes ? n : 0, note: note.trim() }); setSent(true); }
+    catch (x) { setErr('Sorry, your reply didn’t go through. Please check your connection and try again.'); }
+    setBusy(false);
+  };
   const input = { width: '100%', boxSizing: 'border-box', fontFamily: SERIF, fontSize: 17, color: c.ink, background: '#fff', border: `1px solid ${c.accent}66`, borderRadius: 6, padding: '11px 12px', outline: 'none' };
   const lab = { fontFamily: SANS, fontSize: 8.5, letterSpacing: '.22em', textTransform: 'uppercase', opacity: .65, margin: '16px 0 6px', textAlign: 'left' };
   const pick = (on2) => ({ flex: 1, fontFamily: SERIF, fontSize: 16, padding: '10px 0', borderRadius: 6, cursor: 'pointer', border: `1px solid ${c.ink}`, background: on2 ? c.ink : 'transparent', color: on2 ? c.light : c.ink });
@@ -392,8 +405,8 @@ function Rsvp({ v }) {
       <div style={{ fontSize: 46, color: c.accent, animation: 'gs-pop .6s cubic-bezier(.3,1.6,.5,1)' }}>♡</div>
       <div style={{ fontFamily: SCRIPT, fontSize: 40, marginTop: 6 }}>Thank you{name ? `, ${name.split(' ')[0]}` : ''}!</div>
       <div style={{ fontFamily: SERIF, fontSize: 16, opacity: .7, marginTop: 6 }}>{yes === false ? 'We’ll miss you. Thank you for letting us know.' : 'Your reply has been sent. We can’t wait to see you.'}</div>
-      <button onClick={() => { setSent(false); setYes(null); }} style={{ marginTop: 16, fontFamily: SANS, fontSize: 9, letterSpacing: '.2em', background: 'none', border: 0, color: c.ink, borderBottom: `1px solid ${c.accent}`, cursor: 'pointer' }}>CHANGE MY REPLY</button>
-    </div> : <form style={{ ...rise(on, .2), maxWidth: 360, margin: '10px auto 0' }} onSubmit={e => { e.preventDefault(); if (name && yes !== null) setSent(true); }}>
+      <button onClick={() => { setSent(false); setYes(null); setNote(''); }} style={{ marginTop: 16, fontFamily: SANS, fontSize: 9, letterSpacing: '.2em', background: 'none', border: 0, color: c.ink, borderBottom: `1px solid ${c.accent}`, cursor: 'pointer' }}>CHANGE MY REPLY</button>
+    </div> : <form style={{ ...rise(on, .2), maxWidth: 360, margin: '10px auto 0' }} onSubmit={submit}>
       <div style={lab}>Your name</div>
       <input style={input} value={name} onChange={e => setName(e.target.value)} placeholder="Full name" aria-label="Your name" />
       <div style={lab}>Will you be there?</div>
@@ -406,7 +419,8 @@ function Rsvp({ v }) {
         </div></>}
       <div style={lab}>{v.rsvp.q}</div>
       <input style={input} value={note} onChange={e => setNote(e.target.value)} aria-label={v.rsvp.q} />
-      <button type="submit" disabled={!name || yes === null} style={{ width: '100%', marginTop: 22, fontFamily: SANS, fontSize: 11, letterSpacing: '.25em', textTransform: 'uppercase', color: c.light, background: c.ink, border: 0, borderRadius: 6, padding: '14px 0', cursor: 'pointer', opacity: !name || yes === null ? .45 : 1 }}>Send RSVP</button>
+      <button type="submit" disabled={!name || yes === null || busy} style={{ width: '100%', marginTop: 22, fontFamily: SANS, fontSize: 11, letterSpacing: '.25em', textTransform: 'uppercase', color: c.light, background: c.ink, border: 0, borderRadius: 6, padding: '14px 0', cursor: 'pointer', opacity: !name || yes === null || busy ? .45 : 1 }}>{busy ? 'Sending…' : 'Send RSVP'}</button>
+      {err && <div role="alert" style={{ fontFamily: SERIF, fontSize: 15, color: '#9b2c2c', marginTop: 12 }}>{err}</div>}
     </form>}
   </section>;
 }
@@ -420,7 +434,7 @@ function Closing({ v }) {
       <div style={{ ...rise(on, .2), fontFamily: SCRIPT, fontSize: v.amp ? 52 : 40, lineHeight: 1.1, marginTop: 10 }}>{v.amp ? `${v.title[0]} ${v.amp} ${v.title[1]}` : <>{v.title[0]}<br />{v.title[1]}</>}</div>
       <div style={{ ...rise(on, .35), marginTop: 18 }}><WaxSeal c={c} mono={v.mono} size={70} /></div>
       <div style={{ ...rise(on, .5), fontFamily: SERIF, fontSize: 17, opacity: .8, marginTop: 10 }}>{v.close[1]}</div>
-      <div style={{ ...rise(on, .7), fontFamily: SANS, fontSize: 8.5, letterSpacing: '.3em', color: c.accent, marginTop: 36, opacity: .8 }}>MADE WITH THE SATIN SEAL</div>
+      {!v.unbranded && <a href={`https://thesatinseal.co.uk/?ref=${v.code || 'demo'}`} target="_blank" rel="noreferrer" style={{ ...rise(on, .7), display: 'block', fontFamily: SANS, fontSize: 8.5, letterSpacing: '.3em', color: c.accent, marginTop: 36, opacity: .8, textDecoration: 'none' }}>MADE WITH THE SATIN SEAL</a>}
     </div>
   </section>;
 }
@@ -440,19 +454,21 @@ export default function ScrollInvite({ v, openOnLoad = false, scrollRoot, height
   const [open, setOpen] = useState(openOnLoad);
   useEffect(() => { setOpen(openOnLoad); if (scrollRoot?.current) scrollRoot.current.scrollTop = 0; }, [v.id]);
   const h = height;
+  // A section shows unless it's listed in v.hide or its details are missing.
+  const show = (k) => !(v.hide || []).includes(k) && (k === 'schedule' ? v.schedule?.length : !!v[k]);
   return <div className="gs-root" style={{ position: 'relative', background: v.c.dark2, minHeight: '100%', overflowX: 'clip' }}>
     <style>{CSS}</style>
-    <div style={{ position: 'sticky', top: 0, height: 0, zIndex: 30 }}><div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: h }}><Cover v={v} open={open} onOpen={() => setOpen(true)} /></div></div>
+    <div style={{ position: 'sticky', top: 0, height: 0, zIndex: 30 }}><div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: h, pointerEvents: open ? 'none' : 'auto' }}><Cover v={v} open={open} onOpen={() => setOpen(true)} /></div></div>
     <div style={{ height: open ? 'auto' : h, overflow: 'hidden' }}>
       <Hero v={v} start={open} h={h} />
-      <ArchCard v={v} />
+      {show('arch') && <ArchCard v={v} />}
       <SaveDate v={v} />
       <Countdown v={v} />
-      <Schedule v={v} />
-      <Dress v={v} />
-      <Story v={v} />
-      <Gifts v={v} />
-      <Rsvp v={v} />
+      {show('schedule') && <Schedule v={v} />}
+      {show('dress') && <Dress v={v} />}
+      {show('story') && <Story v={v} />}
+      {show('gifts') && <Gifts v={v} />}
+      {show('rsvp') && <Rsvp v={v} />}
       <Closing v={v} />
     </div>
   </div>;

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>You're invited · The Satin Seal</title>
+<meta property="og:title" content="You're invited">
+<meta property="og:description" content="Tap to open your invitation.">
+<meta property="og:site_name" content="The Satin Seal">
+<script>
+  // Short links: /i/<code> opens an invitation, /g/<code>/<key> opens a host's guest list.
+  var m = location.pathname.match(/^\/(i|g)\/([\w-]+(?:\/[\w-]+)?)\/?$/);
+  location.replace(m ? '/#' + m[1] + '/' + m[2] : '/');
+</script>
+</head>
+<body style="background:#3a1d2a"></body>
+</html>
