@@ -53,7 +53,7 @@ function doGet(e) {
   const p = e.parameter || {};
   if (p.a === 'invite') {
     const inv = findInvite_(clean_(p.c, 40));
-    if (!inv || inv.status === 'off') return fail_('not found');
+    if (!inv || /^(off|deleted)$/.test(inv.status)) return fail_('not found');
     return json_({ ok: true, invite: inv.config });
   }
   if (p.a === 'guests') {
@@ -84,7 +84,7 @@ function doPost(e) {
 
 function rsvp_(b) {
   const inv = findInvite_(clean_(b.c, 40));
-  if (!inv || inv.status === 'off' || inv.config.rsvp === null) return fail_('not found');
+  if (!inv || /^(off|deleted)$/.test(inv.status) || inv.config.rsvp === null) return fail_('not found');
   const name = clean_(b.name, 80);
   if (!name) return fail_('name needed');
   const yes = b.yes === true;
@@ -188,15 +188,26 @@ function setup() {
 }
 
 /**
- * Privacy: deletes guest replies for invitations whose "deleteAfter" date has
- * passed (we set it to 3 months after the event). Run daily via a time trigger.
+ * Privacy: for invitations whose "deleteAfter" date has passed (we set it to
+ * 3 months after the last event), deletes the guest replies, bins the photos,
+ * clears the host's email and the invitation details, and switches the
+ * invitation off. Run daily via a time trigger.
  */
 function tidy() {
   const today = new Date();
   const inv = sheet_('invites'), rs = sheet_('rsvps');
-  const expired = inv.getDataRange().getValues().slice(1).filter(r => r[7] && new Date(r[7]) < today).map(r => r[0]);
+  const rowsI = inv.getDataRange().getValues();
+  const expired = [];
+  for (let i = 1; i < rowsI.length; i++) {
+    const r = rowsI[i];
+    if (!r[7] || !(new Date(r[7]) < today) || r[4] === 'deleted') continue;
+    expired.push(r[0]);
+    (String(r[3]).match(/googleusercontent\.com\/d\/[\w-]+/g) || []).forEach(u => {
+      try { DriveApp.getFileById(u.split('/d/')[1]).setTrashed(true); } catch (x) { /* already gone */ }
+    });
+    inv.getRange(i + 1, 3, 1, 3).setValues([['', '{}', 'deleted']]);
+  }
   if (!expired.length) return;
   const rows = rs.getDataRange().getValues();
   for (let i = rows.length - 1; i >= 1; i--) if (expired.includes(rows[i][0])) rs.deleteRow(i + 1);
-  expired.forEach(code => setStatus_(code, 'off'));
 }

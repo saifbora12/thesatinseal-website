@@ -18,7 +18,7 @@ The website repo is public, so it never holds customer details. It only knows ea
    - Execute as: **Me**
    - Who has access: **Anyone**
 5. Copy the web-app URL into `source/src/api.js` as `API`, then rebuild and push.
-6. Under **Triggers**, add a daily time-driven trigger for `tidy`. It deletes guest replies once an invitation's `deleteAfter` date has passed.
+6. Under **Triggers**, add a daily time-driven trigger for `tidy`. Once an invitation's `deleteAfter` date has passed, it deletes the guest replies, bins the photos, clears the host's email and the invitation details, and marks it `deleted`. The privacy policy promises this, so always set `deleteAfter` to 3 months after the last event.
 
 The admin key is in **Project Settings → Script properties → ADMIN_KEY**. Keep it out of the repo.
 

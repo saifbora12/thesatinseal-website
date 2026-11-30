@@ -215,7 +215,7 @@ export default function OrderForm({ plan: planArg, source: sourceArg }) {
       <div className="rounded-3xl bg-plum p-5 text-ivory md:p-7">
         <label className="flex cursor-pointer gap-3 text-sm">
           <input type="checkbox" checked={o.agree} onChange={e => set({ agree: e.target.checked })} className="mt-0.5 size-5 shrink-0 accent-[#c39b55]" />
-          <span>I’m happy for The Satin Seal to use these details to make my invitation and to email me about my order. We never share them, and guest replies are deleted three months after your event.</span>
+          <span>I’m happy for The Satin Seal to use these details to make my invitation and to email me about my order. Please start work straight away: I understand that I lose my right to cancel once my invitation is complete. See our <a href="#terms" target="_blank" className="underline decoration-gold underline-offset-2">terms</a>, <a href="#refunds" target="_blank" className="underline decoration-gold underline-offset-2">refunds</a> and <a href="#privacy" target="_blank" className="underline decoration-gold underline-offset-2">privacy policy</a>.</span>
         </label>
         {state.tried && missing.length > 0 && <p className="mt-4 rounded-xl bg-white/10 p-3 text-sm" role="alert">Nearly there. We still need {missing.join(', ')}.</p>}
         <button type="submit" disabled={state.sending} className="mt-5 w-full rounded-full bg-gold px-7 py-4 text-sm font-semibold tracking-wide text-plum transition hover:bg-gold-2 disabled:opacity-60">{state.sending ? 'Sending…' : 'Send my details →'}</button>
