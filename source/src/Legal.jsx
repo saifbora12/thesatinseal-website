@@ -6,9 +6,8 @@ import React, { useEffect } from 'react';
 /* ------------------------------------------------------------------ */
 const EMAIL = 'thesatinseal@gmail.com';
 const OWNER = 'Saif Bora';
-// The law asks for a full postal address. Fill this in (or a business
-// address service) and it shows on all three pages.
-const ADDRESS = '';
+// Trading address (the law asks for a full postal address).
+const ADDRESS = '9 Faringdon Walk, Bolton, BL3 6XB, United Kingdom';
 const WHERE = ADDRESS || 'Bolton, Greater Manchester, United Kingdom';
 const UPDATED = '30 November 2026';
 const KEEP = '3 months'; // how long after the last event a link stays live
@@ -18,7 +17,7 @@ const H = ({ children }) => <h2 className="mt-12 mb-3 font-serif text-3xl text-p
 const P = ({ children }) => <p className="mb-4">{children}</p>;
 const L = ({ items }) => <ul className="mb-4 list-disc space-y-1.5 pl-6 marker:text-gold">{items.map((x, i) => <li key={i}>{x}</li>)}</ul>;
 
-const Us = () => <P>The Satin Seal is a trading name of {OWNER}, a sole trader based in {WHERE}. You can reach us at <Mail />. On Etsy we trade as TheSatinSealCo.</P>;
+const Us = () => <P>The Satin Seal is a trading name of {OWNER}, a sole trader. Our address is {WHERE}. You can reach us at <Mail />. On Etsy we trade as TheSatinSealCo.</P>;
 
 /* ------------------------------------------------------------------ */
 function Privacy() {
