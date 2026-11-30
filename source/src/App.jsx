@@ -17,8 +17,8 @@ const EMAIL = 'thesatinseal@gmail.com';
 const SOCIALS = [['Instagram', 'https://www.instagram.com/thesatinseal/'], ['TikTok', 'https://www.tiktok.com/@thesatinseal'], ['Facebook', 'https://www.facebook.com/profile.php?id=61597002560660'], ['Pinterest', 'https://uk.pinterest.com/thesatinseal/']];
 const ORDER_URL = '#pricing';            // ← swap for your Payhip / Etsy checkout link
 const TURNAROUND = '3–5 working days';   // ← your real turnaround
-// Wedding Suite's Payhip product (filled in once it's created on Payhip).
-const SUITE_URL = '#order';
+// Wedding Suite's Payhip product.
+const SUITE_URL = 'https://payhip.com/b/za04N';
 const PLANS = [
   { name: 'Essential', price: 35, url: 'https://payhip.com/b/23orf', note: 'A collection design, made yours', features: ['Any design from the collection', 'Your names, wording & date', 'Live countdown, map & add-to-calendar', 'One private link to share anywhere', '2 rounds of changes'] },
   { name: 'Signature', price: 69, url: 'https://payhip.com/b/VJmTW', note: 'Our most loved', popular: true, features: ['Everything in Essential', 'RSVP with guest list', 'Your photos & original music as it opens',
@@ -26,7 +26,8 @@ const PLANS = [
   { name: 'Wedding Suite', price: 99, url: SUITE_URL, cta: 'Choose the Suite', note: 'For weddings, Nikah and Walima', features: ['Everything in Signature', 'Every guest’s name on their own invitation', 'A keepsake video of your invitation opening', 'A thank-you page with your photos after the day', 'Save £15 on buying these separately'] },
   { name: 'Bespoke', price: 149, url: 'https://payhip.com/b/nK0XB', note: 'Designed from scratch', features: ['Everything in Signature', 'Custom monogram wax seal', 'Colours matched to your outfits or décor', 'Every part of the day in one invite (ceremony, reception, after-party…)', 'Unlimited languages', 'Priority delivery'] },
 ];
-const ADDONS = [['Guest’s name on their invitation', '+£15'], ['Keepsake opening video', '+£15'], ['Thank-you page after the event', '+£15'], ['Express 48-hour delivery', '+£15'], ['Extra event or day', '+£20'], ['Custom monogram seal', '+£10'], ['Remove the “Made with” line', '+£10'], ['QR card for older guests', '+£5']];
+// Each add-on is its own unlisted Payhip product.
+const ADDONS = [['Guest’s name on their invitation', '+£15', 'f9hvr'], ['Keepsake opening video', '+£15', 'RCmbz'], ['Thank-you page after the event', '+£15', '9w2QY'], ['Express 48-hour delivery', '+£15', 'g7S2P'], ['Extra event or day', '+£20', 'BmI8i'], ['Custom monogram seal', '+£10', 'swDZT'], ['Remove the “Made with” line', '+£10', 't3Oon'], ['QR card for older guests', '+£5', 'IEClM']];
 const FAQS = [
   ['What do my guests actually receive?', 'One private link. When they open it on their phone they break the wax seal and untie the ribbon (or, with The Grand Scroll, open the doors) and see your invitation, with the countdown, map, schedule and RSVP all inside.'],
   ['Do guests need to download anything?', 'No. It opens straight in their phone’s browser from WhatsApp, text, email or social media.'],
@@ -675,9 +676,10 @@ function Pricing() {
       <Reveal className="mx-auto mt-14 max-w-3xl rounded-3xl border border-plum/10 bg-white/50 p-6 backdrop-blur md:p-8">
         <div className="mb-4 text-[11px] font-semibold uppercase tracking-[.3em] text-mauve">Add-ons for any plan</div>
         <div className="grid gap-x-10 gap-y-3 sm:grid-cols-2">
-          {ADDONS.map(([a, p]) => <div key={a} className="flex justify-between border-b border-dashed border-plum/15 pb-2 text-plum"><span>{a}</span><span className="font-semibold">{p}</span></div>)}
+          {ADDONS.map(([a, p, id]) => <a key={a} href={`https://payhip.com/b/${id}`} className="group flex justify-between border-b border-dashed border-plum/15 pb-2 text-plum hover:border-gold"><span className="group-hover:underline decoration-gold underline-offset-4">{a}</span><span className="font-semibold">{p}</span></a>)}
         </div>
       </Reveal>
+      <Reveal className="mt-4 text-center text-sm text-plum/60">Add-ons go with any plan. Tap one to buy it, or tick it on the order form and we’ll send you a payment link.</Reveal>
       <Reveal className="mt-8 text-center text-plum/60">Already ordered? <a href="#order" className="font-semibold text-plum underline decoration-gold decoration-2 underline-offset-4">Send us your details</a></Reveal>
     </section>
   );

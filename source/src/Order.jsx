@@ -24,12 +24,11 @@ const DESIGNS = [
   ['studio', 'One I made in the design studio'],
   ['help', 'Not sure yet, help me choose'],
 ];
-const ADDONS = [['names', 'Guest’s name on their invitation', '+£15'], ['video', 'Keepsake opening video', '+£15'], ['thanks', 'Thank-you page after the event', '+£15'], ['express', 'Express 48-hour delivery', '+£15'],
-  ['event', 'Extra event or day', '+£20 each'], ['seal', 'Custom monogram seal', '+£10'], ['unbranded', 'Remove the “Made with” line', '+£10'], ['qr', 'QR card for older guests', '+£5']];
+// [key, label, price, Payhip product id]
+const ADDONS = [['names', 'Guest’s name on their invitation', '+£15', 'f9hvr'], ['video', 'Keepsake opening video', '+£15', 'RCmbz'], ['thanks', 'Thank-you page after the event', '+£15', '9w2QY'], ['express', 'Express 48-hour delivery', '+£15', 'g7S2P'],
+  ['event', 'Extra event or day', '+£20 each', 'BmI8i'], ['seal', 'Custom monogram seal', '+£10', 'swDZT'], ['unbranded', 'Remove the “Made with” line', '+£10', 't3Oon'], ['qr', 'QR card for older guests', '+£5', 'IEClM']];
 // Add-ons a plan already includes, so we don't offer them again.
 const INCLUDED = { 'Wedding Suite': ['names', 'video', 'thanks'], Bespoke: ['event', 'seal'] };
-// Payhip checkout for add-ons not yet paid for (filled in once the product exists on Payhip).
-const ADDONS_URL = '';
 // Our own original tracks (files in /music, added by the music work). No music on Essential.
 const TRACKS = [['ivory-waltz', 'Ivory Waltz'], ['golden-hour', 'Golden Hour'], ['garden-courtyard', 'Garden Courtyard'], ['snowfall', 'Snowfall'], ['sparkler', 'Sparkler'], ['diya-nights', 'Diya Nights'], ['little-star', 'Little Star']];
 const MUSIC = [['default', 'The design’s own track'], ...TRACKS, ['none', 'No music, please']];
@@ -210,8 +209,9 @@ export default function OrderForm({ plan: planArg, source: sourceArg }) {
       </Section>
 
       <Section n="5" title="Extras and timing">
-        <Field label="Add-ons you’d like" hint={<>{included.length ? `${o.plan === 'Wedding Suite' ? 'The Wedding Suite' : o.plan} already includes ${included.map(k => label(ADDONS, k).toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1')}. ` : ''}If you haven’t paid for an add-on yet, {ADDONS_URL ? <a className="underline" href={ADDONS_URL} target="_blank" rel="noreferrer">you can buy it here</a> : 'we’ll send you a payment link before we start'}{o.source === 'etsy' ? ', or add it from our Etsy shop' : ''}.</>} wide>
+        <Field label="Add-ons you’d like" hint={<>{included.length ? `${o.plan === 'Wedding Suite' ? 'The Wedding Suite' : o.plan} already includes ${included.map(k => label(ADDONS, k).toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1')}. ` : ''}{o.source === 'etsy' ? 'Not paid for one yet? Add it from our Etsy shop’s add-ons listing, or we’ll send you a link.' : 'Not paid for one yet? Tick it and a payment link appears, or we’ll send you a link before we start.'}</>} wide>
           <div className="flex flex-wrap gap-2">{ADDONS.filter(([k]) => !included.includes(k)).map(([k, l, p]) => <Chip key={k} on={o.addons.includes(k)} onClick={() => toggle(k)}>{l} <span className="opacity-60">{p}</span></Chip>)}</div>
+          {o.source !== 'etsy' && ADDONS.some(([k]) => o.addons.includes(k) && !included.includes(k)) && <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">{ADDONS.filter(([k]) => o.addons.includes(k) && !included.includes(k)).map(([k, l, p, id]) => <a key={k} href={`https://payhip.com/b/${id}`} target="_blank" rel="noreferrer" className="font-semibold text-plum underline decoration-gold underline-offset-4">Pay for {l.replace(/^(\w)(?![A-Z])/, c => c.toLowerCase())} ({p.replace('+', '')})</a>)}</div>}
         </Field>
         <Field label="When do you need to send it?" hint="So we can make sure it’s ready in time"><input type="date" {...inp('sendBy')} /></Field>
         <Field label="Anything else?" wide><textarea {...inp('notes')} rows={3} placeholder="Ideas, inspiration, things to avoid…" /></Field>
