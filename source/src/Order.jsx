@@ -24,11 +24,13 @@ const DESIGNS = [
   ['help', 'Not sure yet, help me choose'],
 ];
 const ADDONS = [['express', 'Express 48-hour delivery', '+£15'], ['event', 'Extra event or day', '+£20 each'], ['seal', 'Custom monogram seal', '+£10'], ['thanks', 'Thank-you card after the event', '+£15']];
-const MOODS = ['Romantic', 'Joyful and upbeat', 'Calm and elegant', 'Festive', 'No music, please'];
+// Our own original tracks (files in /music, added by the music work). No music on Essential.
+const TRACKS = [['ivory-waltz', 'Ivory Waltz'], ['golden-hour', 'Golden Hour'], ['garden-courtyard', 'Garden Courtyard'], ['snowfall', 'Snowfall'], ['sparkler', 'Sparkler'], ['diya-nights', 'Diya Nights'], ['little-star', 'Little Star']];
+const MUSIC = [['default', 'The design’s own track'], ...TRACKS, ['none', 'No music, please']];
 const KEY = 'tss-order';
 const blankEvent = () => ({ name: '', date: '', time: '', venue: '', address: '' });
 const blank = { source: '', orderNo: '', plan: '', name: '', email: '', phone: '', occasion: '', design: '', names: '', wording: '', events: [blankEvent()],
-  dress: '', gifts: '', rsvpBy: '', rsvpQ: '', rsvpEmail: '', language: '', mood: '', secret: '', colours: '', monogram: '', addons: [], sendBy: '', notes: '', agree: false, hp: '' };
+  dress: '', gifts: '', rsvpBy: '', rsvpQ: '', rsvpEmail: '', language: '', music: '', secret: '', colours: '', monogram: '', addons: [], sendBy: '', notes: '', agree: false, hp: '' };
 
 const ref = () => 'TSS-' + Array.from({ length: 5 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
 const label = (list, v) => (list.find(x => x[0] === v) || [, v])[1];
@@ -46,7 +48,7 @@ export function summary(o, r) {
   o.events.forEach((e, i) => { if (Object.values(e).some(Boolean)) add(`Event ${i + 1}`, [e.name, e.date, e.time, e.venue, e.address].filter(Boolean).join(' · ')); });
   add('Dress code', o.dress); add('Gift list link', o.gifts);
   add('RSVP by', o.rsvpBy); add('Question for guests', o.rsvpQ); add('Send RSVPs to', o.rsvpEmail);
-  add('Second language', o.language); add('Music mood', o.mood); add('Scratch-to-reveal message', o.secret);
+  add('Second language', o.language); add('Music', o.music && label(MUSIC, o.music)); add('Scratch-to-reveal message', o.secret);
   add('Colours to match', o.colours); add('Monogram letters', o.monogram);
   add('Add-ons wanted', o.addons.map(a => label(ADDONS, a)).join(', '));
   add('Needs to go out by', o.sendBy); add('Anything else', o.notes);
@@ -190,7 +192,7 @@ export default function OrderForm({ plan: planArg, source: sourceArg }) {
           <Field label="A question for guests" hint="e.g. Any dietary needs?"><input {...inp('rsvpQ')} /></Field>
           <Field label="Send RSVP emails to" hint="Leave blank to use your email above"><input {...inp('rsvpEmail', { type: 'email' })} /></Field>
           <Field label={o.plan === 'Bespoke' ? 'Other languages' : 'Second language'} hint="e.g. Urdu, Arabic, Polish"><input {...inp('language')} /></Field>
-          <Field label="Music as it opens" hint="Our own original music, chosen to suit you"><select {...inp('mood')}><option value="">Choose a mood…</option>{MOODS.map(m => <option key={m}>{m}</option>)}</select></Field>
+          <Field label="Music as it opens" hint={TRACKS.some(t => t[0] === o.music) ? <button type="button" className="underline" onClick={() => { try { const a = new Audio(`/music/${o.music}.mp3`); a.play(); setTimeout(() => a.pause(), 15000); } catch (e) {} }}>Play a 15-second preview</button> : 'Our own original music, written for The Satin Seal'}><select {...inp('music')}><option value="">Choose…</option>{MUSIC.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
           <Field label="Scratch-to-reveal message" hint="A date or secret revealed under gold foil"><input {...inp('secret')} /></Field>
         </>}
         {o.plan === 'Bespoke' && <>
