@@ -42,8 +42,14 @@ How `config` works:
 - `story.photos` is a list of image URLs.
 - `gifts.url` is the gift-list link.
 - A fifth item in a schedule row is that event's own map search.
-- `unbranded: true` hides the "Made with The Satin Seal" line.
+- `unbranded: true` hides the "Made with The Satin Seal" line. (The "Remove the Made with line" add-on.)
+- `guestNames: true` turns on per-guest links (the guest names add-on, included in the Wedding Suite). `https://thesatinseal.co.uk/i/<code>/<guest>` opens with "Specially for <name>" on the doors and the name filled in on the RSVP form; `<guest>` is the name in base64url. The host makes these links on their guest-list page, which shows a "Guest links" box when this is on. `guestLabel` changes the "SPECIALLY FOR" line above the name.
+- `thanks` turns the invitation into a thank-you page after the event (the thank-you add-on, included in the Wedding Suite): `{ "text": "…", "title": "Thank you", "from": "2027-07-11T09:00:00" }`. Every field is optional; without `from` it switches over the day after `date`. Send `"on": true` to show it straight away for checking. Put the event photos in `story.photos` and they show under the note.
 - `music` is the track that starts as the doors open. Each design has a default; send one of `ivory-waltz`, `golden-hour`, `garden-courtyard`, `snowfall`, `sparkler`, `diya-nights` or `little-star` to change it, or `null` for no music. It can also be an `https://` link to a recording the customer made and owns. Never use chart, film or other copyrighted songs. The tracks are listed in `tools/invite-music/README.md`. On the Essential plan, set `"music": null`.
+
+QR card (add-on): `https://thesatinseal.co.uk/qr/<code>` is a print-ready card with the names, date and a QR code to the invitation. Choose A6 or A5, then Print → Save as PDF and send the PDF to the customer.
+
+Keepsake opening video (add-on): see `tools/keepsake-video/`.
 
 Photos: `{ "a": "photo", "key": "…", "data": "<base64>", "type": "image/jpeg" }` returns a URL to put in `story.photos`.
 

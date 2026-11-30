@@ -9,9 +9,10 @@
 <meta property="og:description" content="Tap to open your invitation.">
 <meta property="og:site_name" content="The Satin Seal">
 <script>
-  // Short links: /i/<code> opens an invitation, /g/<code>/<key> opens a host's guest list.
+  // Short links: /i/<code> opens an invitation (/i/<code>/<guest> with a guest's name),
+  // /g/<code>/<key> opens a host's guest list and /qr/<code> a print-ready QR card.
   // /order (or /order/<plan>/<source>) opens the order details form.
-  var m = location.pathname.match(/^\/(i|g)\/([\w-]+(?:\/[\w-]+)?)\/?$/);
+  var m = location.pathname.match(/^\/(i|g|qr)\/([\w-]+(?:\/[\w-]+)?)\/?$/);
   // /privacy, /terms and /refunds open the policy pages.
   var p = location.pathname.match(/^\/(privacy|terms|refunds)\/?$/);
   var o = location.pathname.match(/^\/order((?:\/\w+){0,2})\/?$/i);

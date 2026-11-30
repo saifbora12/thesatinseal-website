@@ -3,7 +3,7 @@ import InviteScene, { EmbossDefs, seg, clamp } from './InviteScene.jsx';
 import { THEMES, OCCASIONS } from './themes.js';
 import Designer from './Designer.jsx';
 import ScrollInvite, { SCROLLS, MUSIC, musicSrc } from './Scroll.jsx';
-import { LiveInvite, GuestList } from './Live.jsx';
+import { LiveInvite, GuestList, QrCard } from './Live.jsx';
 import LegalPage from './Legal.jsx';
 import OrderForm from './Order.jsx';
 import { PromoBar, PromoPanel, CopyCode, salePrice, promoOn, fmt, PROMO } from './promo.jsx';
@@ -17,19 +17,24 @@ const EMAIL = 'thesatinseal@gmail.com';
 const SOCIALS = [['Instagram', 'https://www.instagram.com/thesatinseal/'], ['TikTok', 'https://www.tiktok.com/@thesatinseal'], ['Facebook', 'https://www.facebook.com/profile.php?id=61597002560660'], ['Pinterest', 'https://uk.pinterest.com/thesatinseal/']];
 const ORDER_URL = '#pricing';            // ← swap for your Payhip / Etsy checkout link
 const TURNAROUND = '3–5 working days';   // ← your real turnaround
+// Wedding Suite's Payhip product (filled in once it's created on Payhip).
+const SUITE_URL = '#order';
 const PLANS = [
   { name: 'Essential', price: 35, url: 'https://payhip.com/b/23orf', note: 'A collection design, made yours', features: ['Any design from the collection', 'Your names, wording & date', 'Live countdown, map & add-to-calendar', 'One private link to share anywhere', '2 rounds of changes'] },
   { name: 'Signature', price: 69, url: 'https://payhip.com/b/VJmTW', note: 'Our most loved', popular: true, features: ['Everything in Essential', 'RSVP with guest list', 'Your photos & original music as it opens',
     'Scratch-to-reveal date or secret message', 'English + one more language', 'Matching Save the Date', '4 rounds of changes'] },
+  { name: 'Wedding Suite', price: 99, url: SUITE_URL, cta: 'Choose the Suite', note: 'For weddings, Nikah and Walima', features: ['Everything in Signature', 'Every guest’s name on their own invitation', 'A keepsake video of your invitation opening', 'A thank-you page with your photos after the day', 'Save £15 on buying these separately'] },
   { name: 'Bespoke', price: 149, url: 'https://payhip.com/b/nK0XB', note: 'Designed from scratch', features: ['Everything in Signature', 'Custom monogram wax seal', 'Colours matched to your outfits or décor', 'Every part of the day in one invite (ceremony, reception, after-party…)', 'Unlimited languages', 'Priority delivery'] },
 ];
-const ADDONS = [['Express 48-hour delivery', '+£15'], ['Extra event or day', '+£20'], ['Custom monogram seal', '+£10'], ['Thank-you card after the event', '+£15']];
+const ADDONS = [['Guest’s name on their invitation', '+£15'], ['Keepsake opening video', '+£15'], ['Thank-you page after the event', '+£15'], ['Express 48-hour delivery', '+£15'], ['Extra event or day', '+£20'], ['Custom monogram seal', '+£10'], ['Remove the “Made with” line', '+£10'], ['QR card for older guests', '+£5']];
 const FAQS = [
   ['What do my guests actually receive?', 'One private link. When they open it on their phone they break the wax seal and untie the ribbon (or, with The Grand Scroll, open the doors) and see your invitation, with the countdown, map, schedule and RSVP all inside.'],
   ['Do guests need to download anything?', 'No. It opens straight in their phone’s browser from WhatsApp, text, email or social media.'],
   ['Can one invite cover several events?', 'Yes. Ceremony and reception, a welcome dinner, a Christmas Eve party and Boxing Day, or a Mehndi, Nikah and Walima: each gets its own section with its own time and venue. Choose Bespoke and we’ll design the whole celebration as one invitation.'],
   ['Can it be in another language?', 'Yes. Signature includes a second language and Bespoke includes as many as you need, from Polish and Spanish to Urdu and Arabic, including right-to-left scripts.'],
   ['How do RSVPs work?', 'Guests reply inside the invitation with their name, whether they’re coming, how many are in their party and an answer to a question you choose, such as dietary needs. You get an email for every reply, plus a private guest list with totals that you can download as a spreadsheet. RSVP comes with Signature and Bespoke.'],
+  ['Can each guest see their own name?', 'Yes. With the guest names add-on, or the Wedding Suite, every guest gets their own link that opens with their name on the invitation, like “Aisha & family”, and their name is already filled in when they RSVP. You paste in your guest list and send each link on WhatsApp in a tap.'],
+  ['Can older guests open it without a link?', 'Add a QR card for £5. It’s a print-ready card with your names, date and a code they scan with their phone camera to open the invitation. Print it at home or tuck it into a card.'],
   ['How long does my link stay live?', 'Until 3 months after your celebration, so guests can look back at it. Then we switch it off and delete your guests’ replies. Want it kept longer? Just ask.'],
   ['What happens to my guests’ details?', <>Replies are stored privately and shared only with you. We don’t sell anything, and there are no trackers or adverts in your invitation. Read our <a href="#privacy" className="font-semibold text-plum underline decoration-gold underline-offset-4">privacy policy</a>.</>],
   ...(promoOn() ? [['How does the Black Friday offer work?', `The first ${PROMO.freeCount} people to check out the ${PROMO.freePlan} plan with code ${PROMO.code} pay nothing. ${PROMO.salePlans.join(' and ')} are ${PROMO.salePct}% off automatically. The offer ends at 11:59pm on Monday 30 November 2026 (UK time) or when the free codes run out. You still get the full service: your private preview and rounds of changes.`]] : []),
@@ -639,7 +644,7 @@ function How() {
 function PlanCard({ plan, i }) {
   const tilt = useTilt(5);
   return (
-    <Reveal delay={i * 120} className={plan.popular ? 'md:-mt-6' : ''}>
+    <Reveal delay={i * 120} className={plan.popular ? 'xl:-mt-6' : ''}>
       <div {...tilt} className={`group relative h-full rounded-[2rem] p-[1.5px] transition-transform duration-300 ${plan.popular ? 'uv-border' : 'bg-plum/10'}`}>
         <div className={`relative flex h-full flex-col rounded-[calc(2rem-1.5px)] p-8 ${plan.popular ? 'bg-plum text-ivory' : 'bg-ivory text-plum'}`}>
           {plan.popular && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gold px-4 py-1 text-[10px] font-bold uppercase tracking-[.2em] text-plum">Most popular</span>}
@@ -655,7 +660,7 @@ function PlanCard({ plan, i }) {
           <ul className="mb-8 space-y-3 text-sm">
             {plan.features.map(f => <li key={f} className="flex gap-3"><span className={plan.popular ? 'text-gold' : 'text-mauve'}>✦</span>{f}</li>)}
           </ul>
-          <Button href={plan.url} variant={plan.popular ? 'gold' : 'dark'} className="mt-auto justify-center">{salePrice(plan.name, plan.price) === 0 ? `Claim free ${plan.name}` : `Choose ${plan.name}`}</Button>
+          <Button href={plan.url} variant={plan.popular ? 'gold' : 'dark'} className="mt-auto justify-center">{salePrice(plan.name, plan.price) === 0 ? `Claim free ${plan.name}` : (plan.cta || `Choose ${plan.name}`)}</Button>
         </div>
       </div>
     </Reveal>
@@ -666,9 +671,9 @@ function Pricing() {
   return (
     <section id="pricing" className="relative px-5 py-24 md:py-32">
       <SectionHead kicker="Pricing" title="One price. No subscriptions." sub="Pay once per celebration. Your link stays live for all your guests." />
-      <div className="mx-auto grid max-w-6xl items-stretch gap-6 md:grid-cols-3">{PLANS.map((p, i) => <PlanCard key={p.name} plan={p} i={i} />)}</div>
+      <div className="mx-auto grid max-w-7xl items-stretch gap-6 md:grid-cols-2 xl:grid-cols-4">{PLANS.map((p, i) => <PlanCard key={p.name} plan={p} i={i} />)}</div>
       <Reveal className="mx-auto mt-14 max-w-3xl rounded-3xl border border-plum/10 bg-white/50 p-6 backdrop-blur md:p-8">
-        <div className="mb-4 text-[11px] font-semibold uppercase tracking-[.3em] text-mauve">Add-ons</div>
+        <div className="mb-4 text-[11px] font-semibold uppercase tracking-[.3em] text-mauve">Add-ons for any plan</div>
         <div className="grid gap-x-10 gap-y-3 sm:grid-cols-2">
           {ADDONS.map(([a, p]) => <div key={a} className="flex justify-between border-b border-dashed border-plum/15 pb-2 text-plum"><span>{a}</span><span className="font-semibold">{p}</span></div>)}
         </div>
@@ -751,8 +756,10 @@ export default function App() {
   useEffect(() => { const on = () => { setStudio(location.hash.startsWith('#design')); setScroll(location.hash.startsWith('#scroll/') ? location.hash.slice(8) : null); setLive(location.hash); }; addEventListener('hashchange', on); return () => removeEventListener('hashchange', on); }, []);
   const legal = live.match(/^#(privacy|terms|refunds)$/);
   if (legal) return <LegalPage page={legal[1]} />;
-  const inv = live.match(/^#i\/([\w-]+)/), guests = live.match(/^#g\/([\w-]+)\/([\w-]+)/);
-  if (inv) return <LiveInvite code={inv[1]} />;
+  const qr = live.match(/^#qr\/([\w-]+)/);
+  if (qr) return <QrCard code={qr[1]} />;
+  const inv = live.match(/^#i\/([\w-]+)(?:\/([\w-]+))?/), guests = live.match(/^#g\/([\w-]+)\/([\w-]+)/);
+  if (inv) return <LiveInvite code={inv[1]} guest={inv[2]} />;
   if (guests) return <GuestList code={guests[1]} hostKey={guests[2]} />;
   const order = live.match(/^#order(?:\/(\w+))?(?:\/(\w+))?/);
   if (order) return <OrderForm plan={order[1]} source={order[2]} />;

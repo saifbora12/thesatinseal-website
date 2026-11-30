@@ -120,7 +120,7 @@ function Terms() {
 
     <H>8. Who owns what</H>
     <P>You keep the rights to the photos and words you send us, and you allow us to use them to make your invitation. Our designs, artwork, animations and code belong to us. You may use your invitation for your own event and share its link with anyone you like.</P>
-    <P>Invitations include a small “Made with The Satin Seal” line. We will never show your invitation or your details in our marketing without your permission.</P>
+    <P>Invitations include a small “Made with The Satin Seal” line, unless you buy the add-on that removes it. We will never show your invitation or your details in our marketing without your permission.</P>
 
     <H>9. Cancellations and refunds</H>
     <P>Please see our <a href="#refunds">refunds policy</a>.</P>
