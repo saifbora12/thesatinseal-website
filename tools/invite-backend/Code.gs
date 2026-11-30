@@ -6,6 +6,8 @@
  *  - saves guest RSVPs (sheet "rsvps") and emails the host each reply
  *  - serves the host's private guest list
  *  - stores customer photos in Drive (folder "The Satin Seal – photos")
+ *  - takes order details from the form at /order (sheet "orders"), emails
+ *    them to The Satin Seal and sends the customer a "what happens next" email
  *
  * Nothing private lives in the public website repo: the site only ever
  * holds a random invite code.
@@ -16,7 +18,9 @@
 const SHEETS = {
   invites: ['code', 'hostKey', 'hostEmail', 'config', 'status', 'created', 'updated', 'deleteAfter'],
   rsvps: ['code', 'time', 'name', 'coming', 'guests', 'note'],
+  orders: ['ref', 'time', 'source', 'orderNo', 'plan', 'name', 'email', 'phone', 'occasion', 'design', 'firstDate', 'details', 'status'],
 };
+const OWNER = 'thesatinseal@gmail.com';
 const SITE = 'https://thesatinseal.co.uk';
 const PHOTO_FOLDER = 'The Satin Seal – photos';
 
@@ -70,6 +74,7 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     if (b.a === 'rsvp') return rsvp_(b);
+    if (b.a === 'order') return order_(b);
     if (b.a === 'save') return adminOk_(b.key) ? save_(b) : fail_('not allowed');
     if (b.a === 'photo') return adminOk_(b.key) ? photo_(b) : fail_('not allowed');
     if (b.a === 'off') return adminOk_(b.key) ? setStatus_(b.code, 'off') : fail_('not allowed');
@@ -94,6 +99,49 @@ function rsvp_(b) {
     try { MailApp.sendEmail({ to: inv.hostEmail, subject: `New RSVP: ${name} ${yes ? '✓ coming' : '✗ can’t make it'}`, body, name: 'The Satin Seal', replyTo: 'thesatinseal@gmail.com' }); } catch (x) { /* reply is saved even if email fails */ }
   }
   return json_({ ok: true });
+}
+
+/* ---------- order details form ---------- */
+const PLAN_NOTES_ = {
+  Essential: 'Your plan includes 2 rounds of changes.',
+  Signature: 'Your plan includes 4 rounds of changes, and once your invitation is live you’ll also get a private guest list link where every RSVP appears.',
+  Bespoke: 'Your plan includes 4 rounds of changes, and Bespoke orders are first in the queue.',
+};
+
+/** Text of the customer's confirmation email. Saif approves changes to this wording. */
+function orderEmail_(name, ref, plan, express) {
+  const first = String(name).split(' ')[0];
+  return `Hi ${first},\n\n` +
+    `Thank you for sending your details. Your reference is ${ref}.\n\n` +
+    `What happens next:\n` +
+    `1. We read everything within one working day and email you if anything is missing.\n` +
+    `2. Your private first draft arrives within ${express ? '48 hours once express delivery is paid for' : '3–5 working days'}.\n` +
+    `3. You reply with any changes. ${PLAN_NOTES_[plan] || ''}\n` +
+    `4. Once you’re happy, we send your invitation link to share on WhatsApp, text or email.\n\n` +
+    `Want photos in your invitation? Just reply to this email with them attached. The same goes for anything you’d like to add or change.\n\n` +
+    `Warm wishes,\nSaif\nThe Satin Seal\nthesatinseal.co.uk\n`;
+}
+
+function order_(b) {
+  const o = b.order || {};
+  if (o.hp) return json_({ ok: true }); // honeypot: pretend it worked
+  const email = clean_(o.email, 120), name = clean_(o.name, 80);
+  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail_('name and email needed');
+  // Throttle: at most 5 orders an hour from one email address, and 60 an hour in total.
+  const cache = CacheService.getScriptCache();
+  const k = 'o:' + email.toLowerCase(), n = Number(cache.get(k) || 0), all = Number(cache.get('o:all') || 0);
+  if (n >= 5 || all >= 60) return fail_('too many');
+  cache.put(k, String(n + 1), 3600); cache.put('o:all', String(all + 1), 3600);
+  let ref = /^TSS-[A-Z0-9]{5}$/.test(b.ref || '') ? b.ref : 'TSS-' + rand_(5).toUpperCase();
+  const plan = ['Essential', 'Signature', 'Bespoke'].indexOf(o.plan) >= 0 ? o.plan : '';
+  const first = (o.events && o.events[0] && o.events[0].date) || '';
+  const details = clean_(JSON.stringify(o), 20000);
+  sheet_('orders').appendRow([ref, new Date(), clean_(o.source, 20), clean_(o.orderNo, 60), plan, name, email, clean_(o.phone, 40),
+    clean_(o.occasion, 40), clean_(o.design, 60), clean_(first, 20), details, 'new']);
+  const text = String(b.summary || '').slice(0, 20000);
+  try { MailApp.sendEmail({ to: OWNER, subject: `New order details: ${ref} · ${plan || 'no plan'} · ${name}`, body: text + '\n\n(Reply to this email to answer the customer.)', name: 'The Satin Seal orders', replyTo: email }); } catch (x) { /* saved in the sheet anyway */ }
+  try { MailApp.sendEmail({ to: email, subject: `We’ve got your details (${ref})`, body: orderEmail_(name, ref, plan, [].concat(o.addons || []).indexOf('express') >= 0), name: 'The Satin Seal', replyTo: OWNER }); } catch (x) { /* saved in the sheet anyway */ }
+  return json_({ ok: true, ref });
 }
 
 function save_(b) {
@@ -133,7 +181,7 @@ function photo_(b) {
 
 /** Run once from the editor: creates the sheets and a private admin key. */
 function setup() {
-  sheet_('invites'); sheet_('rsvps');
+  sheet_('invites'); sheet_('rsvps'); sheet_('orders');
   const props = PropertiesService.getScriptProperties();
   if (!props.getProperty('ADMIN_KEY')) props.setProperty('ADMIN_KEY', rand_(24));
   Logger.log('Admin key: ' + props.getProperty('ADMIN_KEY'));

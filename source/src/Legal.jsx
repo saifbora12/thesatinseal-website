@@ -30,7 +30,7 @@ function Privacy() {
     <H>If you order an invitation</H>
     <P>We collect:</P>
     <L items={[
-      'your name, email address and the messages you send us',
+      'your name, email address, phone number (if you give it) and the messages you send us',
       'the details you give us for your invitation: names, dates, venues, schedule, wording, dress code, gift-list links, photos and anything else you choose to include',
       'order details from Payhip or Etsy, such as what you bought, the price and the date',
     ]} />
@@ -151,7 +151,7 @@ function Refunds() {
       <><strong>After your first draft, before you approve the final version:</strong> a refund of half the price, as we will already have done much of the work at your request.</>,
       <><strong>After you approve the final version and receive your link:</strong> no refund for a change of mind, because the service has been completed at your request.</>,
     ]} />
-    <P>By sending us your details within the 14 days, you are asking us to start work straight away, and you accept that you lose the right to cancel once your invitation has been completed.</P>
+    <P>When you send us your details on our order form within the 14 days, you ask us to start work straight away, and you accept that you lose the right to cancel once your invitation has been completed.</P>
     <P>After the 14 days, you can still cancel before your first draft for a full refund. After that we can’t offer a refund for a change of mind.</P>
 
     <H>If something isn’t right</H>

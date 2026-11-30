@@ -23,3 +23,5 @@ async function get(params) {
 export const getInvite = (code) => get({ a: 'invite', c: code });
 export const getGuests = (code, key) => get({ a: 'guests', c: code, k: key });
 export const sendRsvp = (code, reply) => post({ a: 'rsvp', c: code, ...reply });
+// Order details form (#order). Public, like RSVPs; the backend emails both sides.
+export const sendOrder = (o) => post({ a: 'order', ...o });

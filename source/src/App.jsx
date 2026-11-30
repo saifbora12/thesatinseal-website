@@ -5,6 +5,7 @@ import Designer from './Designer.jsx';
 import ScrollInvite, { SCROLLS, MUSIC, musicSrc } from './Scroll.jsx';
 import { LiveInvite, GuestList } from './Live.jsx';
 import LegalPage from './Legal.jsx';
+import OrderForm from './Order.jsx';
 import { PromoBar, PromoPanel, CopyCode, salePrice, promoOn, fmt, PROMO } from './promo.jsx';
 import { useScrollProgress, usePageProgress, useInView, useTween, useCountUp, useNow, useTilt, useMagnet } from './hooks.js';
 
@@ -33,7 +34,7 @@ const FAQS = [
   ['What happens to my guests’ details?', <>Replies are stored privately and shared only with you. We don’t sell anything, and there are no trackers or adverts in your invitation. Read our <a href="#privacy" className="font-semibold text-plum underline decoration-gold underline-offset-4">privacy policy</a>.</>],
   ...(promoOn() ? [['How does the Black Friday offer work?', `The first ${PROMO.freeCount} people to check out the ${PROMO.freePlan} plan with code ${PROMO.code} pay nothing. ${PROMO.salePlans.join(' and ')} are ${PROMO.salePct}% off automatically. The offer ends at 11:59pm on Monday 30 November 2026 (UK time) or when the free codes run out. You still get the full service: your private preview and rounds of changes.`]] : []),
   ['Can our invitation play our song?', 'We can’t use chart, film or other well-known songs: they’re protected by copyright and can’t be played inside an invitation without a licence. Instead, Signature and Bespoke invitations play a track from our own original library, written for The Satin Seal: a piano waltz, warm piano and strings, festive bells, party pop, drone and hand drums, a music-box lullaby, or a peaceful fountain and birdsong with no instruments at all. You can also choose no music. If you’ve recorded something yourselves, we can use that instead.'],
-  ['How do I order?', `Choose your plan and check out securely. You'll instantly get a short guide telling you what to send us at ${EMAIL}: names, date, venue and wording. Questions first? Email us any time.`],
+  ['How do I order?', `Choose your plan and check out securely. Straight after you pay, you'll get a link to a short form for your names, dates, venues and wording. It takes about five minutes. Questions first? Email us at ${EMAIL} any time.`],
   ['How long does it take?', `You’ll get a private draft to approve within ${TURNAROUND}. Need it sooner? Add express delivery.`],
   ['What if I change my mind?', <>You can cancel for a full refund until we send your first draft. After that, see our <a href="#refunds" className="font-semibold text-plum underline decoration-gold underline-offset-4">refunds policy</a>. If anything we make isn’t right, we fix it free.</>],
   ['Is it only for weddings?', 'Not at all: birthdays, Christmas, New Year, engagements, christenings, baby showers, anniversaries, Eid, Diwali and more. If you’re celebrating it, we can seal it.'],
@@ -672,6 +673,7 @@ function Pricing() {
           {ADDONS.map(([a, p]) => <div key={a} className="flex justify-between border-b border-dashed border-plum/15 pb-2 text-plum"><span>{a}</span><span className="font-semibold">{p}</span></div>)}
         </div>
       </Reveal>
+      <Reveal className="mt-8 text-center text-plum/60">Already ordered? <a href="#order" className="font-semibold text-plum underline decoration-gold decoration-2 underline-offset-4">Send us your details</a></Reveal>
     </section>
   );
 }
@@ -752,6 +754,8 @@ export default function App() {
   const inv = live.match(/^#i\/([\w-]+)/), guests = live.match(/^#g\/([\w-]+)\/([\w-]+)/);
   if (inv) return <LiveInvite code={inv[1]} />;
   if (guests) return <GuestList code={guests[1]} hostKey={guests[2]} />;
+  const order = live.match(/^#order(?:\/(\w+))?(?:\/(\w+))?/);
+  if (order) return <OrderForm plan={order[1]} source={order[2]} />;
   if (scroll) return <ScrollPage id={scroll} />;
   if (studio) return (<><EmbossDefs /><Designer onClose={() => { history.replaceState(null, '', location.pathname + location.search); setStudio(false); scrollTo(0, 0); }} /></>);
   return <Site />;
