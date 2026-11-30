@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import InviteScene, { EmbossDefs, seg, clamp } from './InviteScene.jsx';
 import { THEMES, OCCASIONS } from './themes.js';
 import Designer from './Designer.jsx';
-import ScrollInvite, { SCROLLS } from './Scroll.jsx';
+import ScrollInvite, { SCROLLS, MUSIC, musicSrc } from './Scroll.jsx';
 import { LiveInvite, GuestList } from './Live.jsx';
 import OrderForm from './Order.jsx';
 import { PromoBar, PromoPanel, CopyCode, salePrice, promoOn, fmt, PROMO } from './promo.jsx';
@@ -18,7 +18,7 @@ const ORDER_URL = '#pricing';            // ← swap for your Payhip / Etsy chec
 const TURNAROUND = '3–5 working days';   // ← your real turnaround
 const PLANS = [
   { name: 'Essential', price: 35, url: 'https://payhip.com/b/23orf', note: 'A collection design, made yours', features: ['Any design from the collection', 'Your names, wording & date', 'Live countdown, map & add-to-calendar', 'One private link to share anywhere', '2 rounds of changes'] },
-  { name: 'Signature', price: 69, url: 'https://payhip.com/b/VJmTW', note: 'Our most loved', popular: true, features: ['Everything in Essential', 'RSVP with guest list', 'Your photos & a song as it opens',
+  { name: 'Signature', price: 69, url: 'https://payhip.com/b/VJmTW', note: 'Our most loved', popular: true, features: ['Everything in Essential', 'RSVP with guest list', 'Your photos & original music as it opens',
     'Scratch-to-reveal date or secret message', 'English + one more language', 'Matching Save the Date', '4 rounds of changes'] },
   { name: 'Bespoke', price: 149, url: 'https://payhip.com/b/nK0XB', note: 'Designed from scratch', features: ['Everything in Signature', 'Custom monogram wax seal', 'Colours matched to your outfits or décor', 'Every part of the day in one invite (ceremony, reception, after-party…)', 'Unlimited languages', 'Priority delivery'] },
 ];
@@ -30,6 +30,7 @@ const FAQS = [
   ['Can it be in another language?', 'Yes. Signature includes a second language and Bespoke includes as many as you need, from Polish and Spanish to Urdu and Arabic, including right-to-left scripts.'],
   ['How do RSVPs work?', 'Guests reply inside the invitation, saying who’s coming and how many, and you receive every reply.'],
   ...(promoOn() ? [['How does the Black Friday offer work?', `The first ${PROMO.freeCount} people to check out the ${PROMO.freePlan} plan with code ${PROMO.code} pay nothing. ${PROMO.salePlans.join(' and ')} are ${PROMO.salePct}% off automatically. The offer ends at 11:59pm on Monday 30 November 2026 (UK time) or when the free codes run out. You still get the full service: your private preview and rounds of changes.`]] : []),
+  ['Can our invitation play our song?', 'We can’t use chart, film or other well-known songs: they’re protected by copyright and can’t be played inside an invitation without a licence. Instead, Signature and Bespoke invitations play a track from our own original library, written for The Satin Seal: a piano waltz, warm piano and strings, festive bells, party pop, drone and hand drums, a music-box lullaby, or a peaceful fountain and birdsong with no instruments at all. You can also choose no music. If you’ve recorded something yourselves, we can use that instead.'],
   ['How do I order?', `Choose your plan and check out securely. Straight after you pay, you'll get a link to a short form for your names, dates, venues and wording. It takes about five minutes. Questions first? Email us at ${EMAIL} any time.`],
   ['How long does it take?', `You’ll get a private draft to approve within ${TURNAROUND}. Need it sooner? Add express delivery.`],
   ['Is it only for weddings?', 'Not at all: birthdays, Christmas, New Year, engagements, christenings, baby showers, anniversaries, Eid, Diwali and more. If you’re celebrating it, we can seal it.'],
@@ -139,7 +140,7 @@ const STEPS = [
 ];
 const CHIPS = [
   { t: 'Live countdown', i: '⏳', x: '-58%', y: '14%' }, { t: 'RSVP in one tap', i: '✓', x: '72%', y: '26%' },
-  { t: 'Google Maps', i: '⌖', x: '-62%', y: '58%' }, { t: 'Your song plays', i: '♫', x: '70%', y: '66%' }, { t: 'Add to calendar', i: '◷', x: '-40%', y: '86%' },
+  { t: 'Google Maps', i: '⌖', x: '-62%', y: '58%' }, { t: 'Music plays', i: '♫', x: '70%', y: '66%' }, { t: 'Add to calendar', i: '◷', x: '-40%', y: '86%' },
 ];
 
 function Hero() {
@@ -349,7 +350,7 @@ function GrandScroll() {
         <div className="max-w-sm text-center md:text-left">
           <div className="text-[11px] font-semibold uppercase tracking-[.3em] text-mauve">{v.label} · Live demo</div>
           <div className="mt-1 font-serif text-5xl text-plum">{v.name}</div>
-          <p className="mt-3 text-plum/65">Tap the seal on the phone, then scroll inside it, exactly as your guests will. Every word, colour and section can be changed to suit you.</p>
+          <p className="mt-3 text-plum/65">Tap the seal on the phone with your sound on, then scroll inside it, exactly as your guests will. Every word, colour and section can be changed to suit you.</p>
           <ul className="mt-6 space-y-2 text-left text-plum/80">
             {parts.map(p => <li key={p} className="flex gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />{p}</li>)}
           </ul>
@@ -486,10 +487,29 @@ function MapDemo() {
   );
 }
 
-function Equaliser() {
+function MusicPicker() {
+  const [cur, setCur] = useState(null);
+  const a = useRef(null);
+  useEffect(() => () => a.current?.pause(), []);
+  const pick = (id) => {
+    if (!a.current) { a.current = new Audio(); a.current.loop = true; a.current.volume = .7; }
+    if (cur === id) { a.current.pause(); setCur(null); return; }
+    a.current.src = musicSrc(id); a.current.play().catch(() => setCur(null)); setCur(id);
+  };
   return (
-    <div className="mt-6 flex h-16 items-end gap-1.5">
-      {Array.from({ length: 18 }, (_, i) => <span key={i} className="w-full rounded-full bg-gradient-to-t from-gold to-blush" style={{ animation: `uv-eq ${.7 + (i % 5) * .17}s ${i * .07}s ease-in-out infinite alternate`, height: '30%' }} />)}
+    <div className="mt-5">
+      <div className="flex h-10 items-end gap-1.5" aria-hidden="true">
+        {Array.from({ length: 18 }, (_, i) => <span key={i} className="w-full rounded-full bg-gradient-to-t from-gold to-blush" style={{ animation: `uv-eq ${.7 + (i % 5) * .17}s ${i * .07}s ease-in-out infinite alternate`, animationPlayState: cur ? 'running' : 'paused', height: '30%' }} />)}
+      </div>
+      <div className="mt-4 flex flex-wrap gap-1.5">
+        {MUSIC.map(t => (
+          <button key={t.id} onClick={() => pick(t.id)} aria-pressed={cur === t.id} title={t.mood} className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${cur === t.id ? 'bg-plum text-ivory' : 'bg-white text-plum ring-1 ring-plum/15 hover:bg-blush/40'}`}>
+            <span aria-hidden="true" className="text-[9px]">{cur === t.id ? '❚❚' : '▶'}</span>{t.name}
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 min-h-4 text-xs italic text-plum/60" aria-live="polite">{cur ? MUSIC.find(t => t.id === cur).mood : '\u00a0'}</p>
+      <p className="mt-1 text-xs text-plum/50">Written for The Satin Seal, so they’re free to play in your invitation. Prefer silence? Choose no music.</p>
     </div>
   );
 }
@@ -567,7 +587,7 @@ function Features() {
         <Tile dark className="md:col-span-2"><TileHead t="A live countdown" s="Ticking down to the big day, every time they open it." /><Countdown /></Tile>
         <Tile delay={100} className="md:row-span-2"><TileHead t="RSVPs, sorted" s="Guests reply inside the invite. You see who’s coming at a glance." /><RSVPDemo /></Tile>
         <Tile delay={150}><TileHead t="Map & calendar" s="Directions and add-to-calendar in one tap." /><MapDemo /></Tile>
-        <Tile delay={200}><TileHead t="Your song" s="Music that starts as the envelope opens." /><Equaliser /></Tile>
+        <Tile delay={200}><TileHead t="Music as it opens" s="Our own original tracks start the moment the doors open. Tap one to listen." /><MusicPicker /></Tile>
       </div>
       <div className="mx-auto mt-5 grid max-w-6xl gap-5 md:grid-cols-3">
         <Tile delay={50}><TileHead t="Scratch to reveal" s="Hide the date or a secret message under gold foil. Go on, try it." /><ScratchDemo /></Tile>
@@ -584,7 +604,7 @@ function How() {
   const p = useScrollProgress(ref);
   const steps = [
     ['Pick your design', 'Browse the collection and open any live demo. Choose your favourite and your plan.'],
-    ['Send your details', 'Names, date, venue, wording and photos. Add a song or extra events if you like.'],
+    ['Send your details', 'Names, date, venue, wording and photos. Pick a music track or add extra events if you like.'],
     ['Approve your draft', `We send a private preview within ${TURNAROUND}. Ask for changes until it’s perfect.`],
     ['Share & celebrate', 'Send your link on WhatsApp, text or email, and watch the replies roll in.'],
   ];

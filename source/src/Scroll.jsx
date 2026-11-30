@@ -13,7 +13,7 @@ const SANS = "'Inter',system-ui,sans-serif";
 
 export const SCROLLS = [
   {
-    id: 'wedding', label: 'Wedding', name: 'Evergreen Vow', parts: ['particles-petals'],
+    id: 'wedding', music: 'ivory-waltz', label: 'Wedding', name: 'Evergreen Vow', parts: ['particles-petals'],
     c: { dark: '#122b24', dark2: '#0b1d18', light: '#f3ecdf', ink: '#1f3a31', accent: '#c8a96a', seal: ['#e3c98f', '#a9873f'], leaf: '#7f9b7a', bloom: '#f4ead6' },
     mono: 'A&D', kicker: 'We’re getting married', title: ['Amara', 'Daniel'], amp: '&',
     date: '2027-09-18T13:00:00', venue: 'Thornbury Hall, Cheshire', tagline: 'The beginning of forever',
@@ -25,7 +25,7 @@ export const SCROLLS = [
     rsvp: { by: 'Please reply by 1 August 2027', q: 'Any dietary needs?' }, close: ['Forever & always', 'See you on the big day'],
   },
   {
-    id: 'nikah', label: 'Nikah', name: 'Pearl Nikah', parts: ['particles-lanterns'], rtlTop: 'بسم الله الرحمن الرحيم',
+    id: 'nikah', music: 'garden-courtyard', label: 'Nikah', name: 'Pearl Nikah', parts: ['particles-lanterns'], rtlTop: 'بسم الله الرحمن الرحيم',
     c: { dark: '#14302f', dark2: '#0c2120', light: '#f6f0e4', ink: '#1d3c3a', accent: '#d2b277', seal: ['#e8d3a2', '#b08d4a'], leaf: '#8fae9f', bloom: '#fbf4e6' },
     mono: 'H&I', kicker: 'The Nikah of', title: ['Hana', 'Imran'], amp: '&',
     date: '2027-06-05T12:30:00', venue: 'The Ivory Rooms, Manchester', tagline: 'With the blessings of Allah',
@@ -37,7 +37,7 @@ export const SCROLLS = [
     rsvp: { by: 'Please reply by 1 May 2027', q: 'Any dietary needs?' }, close: ['With love and duas', 'We can’t wait to see you'],
   },
   {
-    id: 'christmas', label: 'Christmas', name: 'Holly Night', parts: ['particles-snow'],
+    id: 'christmas', music: 'snowfall', label: 'Christmas', name: 'Holly Night', parts: ['particles-snow'],
     c: { dark: '#16291f', dark2: '#0d1b14', light: '#f5efe4', ink: '#3b1a1d', accent: '#d1aa5e', seal: ['#c44a4f', '#7d1c24'], leaf: '#5d8a6a', bloom: '#d9474e' },
     mono: 'T', kicker: 'You’re invited to', title: ['Christmas', 'at the Taylors’'], amp: '',
     date: '2026-12-25T13:00:00', venue: '14 Elm Grove, Bolton', tagline: 'Crackers, carols and far too much food',
@@ -49,7 +49,7 @@ export const SCROLLS = [
     rsvp: { by: 'Please reply by 12 December', q: 'Turkey, nut roast or both?' }, close: ['Merry Christmas', 'See you on the big day'],
   },
   {
-    id: 'eid', label: 'Eid', name: 'Moonlit Eid', parts: ['particles-lanterns'], rtlTop: 'عيد مبارك',
+    id: 'eid', music: 'garden-courtyard', label: 'Eid', name: 'Moonlit Eid', parts: ['particles-lanterns'], rtlTop: 'عيد مبارك',
     c: { dark: '#0f2a33', dark2: '#081b22', light: '#f4efe3', ink: '#123843', accent: '#d8b46a', seal: ['#e7cf95', '#a7833b'], leaf: '#6f9e93', bloom: '#f7eedb' },
     mono: 'R', kicker: 'Eid Mubarak', title: ['Eid dinner', 'with the Rahmans'], amp: '',
     date: '2027-03-13T18:00:00', venue: '27 Cedar Avenue, Blackburn', tagline: 'Family, feasting and sweet things',
@@ -61,7 +61,7 @@ export const SCROLLS = [
     rsvp: { by: 'Please reply by 6 March', q: 'How many children are coming?' }, close: ['Eid Mubarak', 'See you there'],
   },
   {
-    id: 'diwali', label: 'Diwali', name: 'Festival of Light', parts: ['particles-diyas'],
+    id: 'diwali', music: 'diya-nights', label: 'Diwali', name: 'Festival of Light', parts: ['particles-diyas'],
     c: { dark: '#4a1220', dark2: '#2f0a14', light: '#fbf1e1', ink: '#55162a', accent: '#efb04a', seal: ['#f2c46b', '#c27a1f'], leaf: '#e08a2e', bloom: '#f6c453' },
     mono: 'P', kicker: 'Shubh Deepavali', title: ['Diwali', 'at the Patels’'], amp: '',
     date: '2027-10-30T18:00:00', venue: '8 Marigold Close, Leicester', tagline: 'Light, sweets and family',
@@ -73,7 +73,7 @@ export const SCROLLS = [
     rsvp: { by: 'Please reply by 20 October', q: 'Any dietary needs?' }, close: ['Shubh Deepavali', 'See you there'],
   },
   {
-    id: 'birthday', label: 'Birthday', name: 'Velvet Thirty', parts: ['particles-confetti'],
+    id: 'birthday', music: 'sparkler', label: 'Birthday', name: 'Velvet Thirty', parts: ['particles-confetti'],
     c: { dark: '#2f1734', dark2: '#1d0d21', light: '#f8eef2', ink: '#4a2350', accent: '#e0b07a', seal: ['#d9a4c2', '#8e4a78'], leaf: '#b787b1', bloom: '#f3c7da' },
     mono: 'M', kicker: 'Let’s celebrate', title: ['Maya’s', '30th'], amp: '',
     date: '2027-01-23T19:00:00', venue: 'The Velvet Room, Manchester', tagline: 'A night to remember',
@@ -85,7 +85,7 @@ export const SCROLLS = [
     rsvp: { by: 'Please reply by 9 January', q: 'Song request for the DJ?' }, close: ['Thirty & thriving', 'See you on the dance floor'],
   },
   {
-    id: 'newyear', label: 'New Year', name: 'Midnight Gold', parts: ['particles-sparkle'],
+    id: 'newyear', music: 'sparkler', label: 'New Year', name: 'Midnight Gold', parts: ['particles-sparkle'],
     c: { dark: '#0e1630', dark2: '#070c1d', light: '#f3efe6', ink: '#16213f', accent: '#d9b866', seal: ['#ead18d', '#a5822f'], leaf: '#8a95b8', bloom: '#efe1b4' },
     mono: '27', kicker: 'Ring in the new year', title: ['New Year’s Eve', 'at the Glass House'], amp: '',
     date: '2026-12-31T20:00:00', venue: 'The Glass House, Leeds', tagline: 'Food, friends and fireworks',
@@ -97,7 +97,7 @@ export const SCROLLS = [
     rsvp: { by: 'Please reply by 20 December', q: 'Your New Year’s resolution?' }, close: ['Happy New Year', 'See you at midnight'],
   },
   {
-    id: 'baby', label: 'Baby shower', name: 'Little Garden', parts: ['particles-bubbles'],
+    id: 'baby', music: 'little-star', label: 'Baby shower', name: 'Little Garden', parts: ['particles-bubbles'],
     c: { dark: '#4f6652', dark2: '#3a4d3d', light: '#f6f2e8', ink: '#3e5241', accent: '#d8b98a', seal: ['#c7d6c0', '#7e9a7f'], leaf: '#9db59b', bloom: '#fbeee9' },
     mono: 'S', kicker: 'Oh baby!', title: ['A shower', 'for Sara'], amp: '',
     date: '2027-03-06T14:00:00', venue: 'The Garden Café, Bury', tagline: 'Tea, cake and tiny socks',
@@ -222,6 +222,57 @@ function Backdrop({ c }) {
       <defs><filter id="gs-glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation=".8" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter></defs>
     </svg>
   </div>;
+}
+
+/* ---------- music as it opens ---------- */
+// The Satin Seal's own original tracks (composed in tools/invite-music/compose.py).
+// Chart and film songs are copyrighted, so invitations only ever play these, or a
+// recording the customer made and owns (an https URL), or nothing (music: null).
+export const MUSIC = [
+  { id: 'ivory-waltz', name: 'Ivory Waltz', mood: 'Romantic piano waltz' },
+  { id: 'golden-hour', name: 'Golden Hour', mood: 'Warm piano and strings' },
+  { id: 'garden-courtyard', name: 'Garden Courtyard', mood: 'Fountain and birdsong, no instruments' },
+  { id: 'snowfall', name: 'Snowfall', mood: 'Festive bells and sleigh bells' },
+  { id: 'sparkler', name: 'Sparkler', mood: 'Bright party pop' },
+  { id: 'diya-nights', name: 'Diya Nights', mood: 'Drone, plucked strings and hand drums' },
+  { id: 'little-star', name: 'Little Star', mood: 'Music-box lullaby' },
+];
+export const musicSrc = (m) => !m ? null : /^https:\/\//.test(m) ? m : MUSIC.some(t => t.id === m) ? `/music/${m}.mp3` : null;
+
+function useMusic(src) {
+  const a = useRef(null), want = useRef(false), fade = useRef(0);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    const vis = () => { const el = a.current; if (!el) return; if (document.hidden) el.pause(); else if (want.current) el.play().catch(() => {}); };
+    document.addEventListener('visibilitychange', vis);
+    return () => { document.removeEventListener('visibilitychange', vis); clearInterval(fade.current); a.current?.pause(); a.current = null; want.current = false; };
+  }, [src]);
+  const play = () => {
+    if (!src) return;
+    let el = a.current;
+    if (!el) {
+      el = new Audio(src); el.loop = true; el.preload = 'auto';
+      el.addEventListener('play', () => setPlaying(true)); el.addEventListener('pause', () => setPlaying(false));
+      a.current = el;
+    }
+    want.current = true; el.volume = 0;
+    el.play().catch(() => setPlaying(false));
+    clearInterval(fade.current);
+    fade.current = setInterval(() => { if (el.volume >= .7) clearInterval(fade.current); else el.volume = Math.min(.7, el.volume + .05); }, 120);
+  };
+  const toggle = () => { if (playing) { want.current = false; a.current?.pause(); } else play(); };
+  return { play, toggle, playing };
+}
+
+function MusicButton({ c, playing, onClick }) {
+  return <button onClick={onClick} aria-label={playing ? 'Pause the music' : 'Play the music'} aria-pressed={playing}
+    style={{ position: 'absolute', top: 14, right: 14, width: 40, height: 40, borderRadius: 999, display: 'grid', placeItems: 'center', cursor: 'pointer',
+      background: `${c.dark2}b3`, border: `1px solid ${c.accent}80`, backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', pointerEvents: 'auto', animation: 'gs-in .8s 1.2s both' }}>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={c.accent} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9 18V6l10-2v12" /><circle cx="7" cy="18" r="2.2" /><circle cx="17" cy="16" r="2.2" />
+      {!playing && <path d="M3 3l18 18" />}
+    </svg>
+  </button>;
 }
 
 /* ---------- sections ---------- */
@@ -446,6 +497,7 @@ const CSS = `
 @keyframes gs-pulse { 0%,100% { transform: scale(1) } 50% { transform: scale(1.05) } }
 @keyframes gs-line { 0% { transform: scaleY(0); opacity: 1 } 70% { transform: scaleY(1); opacity: 1 } 100% { transform: scaleY(1); opacity: 0 } }
 @keyframes gs-pop { from { transform: scale(.3); opacity: 0 } }
+@keyframes gs-in { from { opacity: 0; transform: scale(.8) } }
 @media (prefers-reduced-motion: reduce) { .gs-root * { animation: none !important; transition: none !important } }
 `;
 
@@ -453,12 +505,17 @@ const CSS = `
 export default function ScrollInvite({ v, openOnLoad = false, scrollRoot, height = '100svh' }) {
   const [open, setOpen] = useState(openOnLoad);
   useEffect(() => { setOpen(openOnLoad); if (scrollRoot?.current) scrollRoot.current.scrollTop = 0; }, [v.id]);
+  const src = musicSrc(v.music);
+  const music = useMusic(src);
+  // Browsers only allow sound after a tap, so the music starts inside the tap that opens the doors.
+  const onOpen = () => { setOpen(true); music.play(); };
   const h = height;
   // A section shows unless it's listed in v.hide or its details are missing.
   const show = (k) => !(v.hide || []).includes(k) && (k === 'schedule' ? v.schedule?.length : !!v[k]);
   return <div className="gs-root" style={{ position: 'relative', background: v.c.dark2, minHeight: '100%', overflowX: 'clip' }}>
     <style>{CSS}</style>
-    <div style={{ position: 'sticky', top: 0, height: 0, zIndex: 30 }}><div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: h, pointerEvents: open ? 'none' : 'auto' }}><Cover v={v} open={open} onOpen={() => setOpen(true)} /></div></div>
+    <div style={{ position: 'sticky', top: 0, height: 0, zIndex: 30 }}><div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: h, pointerEvents: open ? 'none' : 'auto' }}><Cover v={v} open={open} onOpen={onOpen} /></div></div>
+    {open && src && <div style={{ position: 'sticky', top: 0, height: 0, zIndex: 40, pointerEvents: 'none' }}><MusicButton c={v.c} playing={music.playing} onClick={music.toggle} /></div>}
     <div style={{ height: open ? 'auto' : h, overflow: 'hidden' }}>
       <Hero v={v} start={open} h={h} />
       {show('arch') && <ArchCard v={v} />}

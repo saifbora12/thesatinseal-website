@@ -43,6 +43,7 @@ How `config` works:
 - `gifts.url` is the gift-list link.
 - A fifth item in a schedule row is that event's own map search.
 - `unbranded: true` hides the "Made with The Satin Seal" line.
+- `music` is the track that starts as the doors open. Each design has a default; send one of `ivory-waltz`, `golden-hour`, `garden-courtyard`, `snowfall`, `sparkler`, `diya-nights` or `little-star` to change it, or `null` for no music. It can also be an `https://` link to a recording the customer made and owns. Never use chart, film or other copyrighted songs. The tracks are listed in `tools/invite-music/README.md`. On the Essential plan, set `"music": null`.
 
 Photos: `{ "a": "photo", "key": "…", "data": "<base64>", "type": "image/jpeg" }` returns a URL to put in `story.photos`.
 
