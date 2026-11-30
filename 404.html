@@ -11,7 +11,9 @@
 <script>
   // Short links: /i/<code> opens an invitation, /g/<code>/<key> opens a host's guest list.
   var m = location.pathname.match(/^\/(i|g)\/([\w-]+(?:\/[\w-]+)?)\/?$/);
-  location.replace(m ? '/#' + m[1] + '/' + m[2] : '/');
+  // /privacy, /terms and /refunds open the policy pages.
+  var p = location.pathname.match(/^\/(privacy|terms|refunds)\/?$/);
+  location.replace(m ? '/#' + m[1] + '/' + m[2] : p ? '/#' + p[1] : '/');
 </script>
 </head>
 <body style="background:#3a1d2a"></body>

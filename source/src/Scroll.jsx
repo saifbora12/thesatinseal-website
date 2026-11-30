@@ -421,6 +421,7 @@ function Rsvp({ v }) {
       <input style={input} value={note} onChange={e => setNote(e.target.value)} aria-label={v.rsvp.q} />
       <button type="submit" disabled={!name || yes === null || busy} style={{ width: '100%', marginTop: 22, fontFamily: SANS, fontSize: 11, letterSpacing: '.25em', textTransform: 'uppercase', color: c.light, background: c.ink, border: 0, borderRadius: 6, padding: '14px 0', cursor: 'pointer', opacity: !name || yes === null || busy ? .45 : 1 }}>{busy ? 'Sending…' : 'Send RSVP'}</button>
       {err && <div role="alert" style={{ fontFamily: SERIF, fontSize: 15, color: '#9b2c2c', marginTop: 12 }}>{err}</div>}
+      <div style={{ fontFamily: SANS, fontSize: 10, lineHeight: 1.5, opacity: .6, marginTop: 12 }}>Your reply is shared only with the hosts. <a href="https://thesatinseal.co.uk/#privacy" target="_blank" rel="noopener" style={{ color: 'inherit' }}>Privacy</a></div>
     </form>}
   </section>;
 }

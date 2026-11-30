@@ -4,6 +4,7 @@ import { THEMES, OCCASIONS } from './themes.js';
 import Designer from './Designer.jsx';
 import ScrollInvite, { SCROLLS } from './Scroll.jsx';
 import { LiveInvite, GuestList } from './Live.jsx';
+import LegalPage from './Legal.jsx';
 import { PromoBar, PromoPanel, CopyCode, salePrice, promoOn, fmt, PROMO } from './promo.jsx';
 import { useScrollProgress, usePageProgress, useInView, useTween, useCountUp, useNow, useTilt, useMagnet } from './hooks.js';
 
@@ -23,14 +24,17 @@ const PLANS = [
 ];
 const ADDONS = [['Express 48-hour delivery', '+£15'], ['Extra event or day', '+£20'], ['Custom monogram seal', '+£10'], ['Thank-you card after the event', '+£15']];
 const FAQS = [
-  ['What do my guests actually receive?', 'One private link. When they open it on their phone they break the wax seal, untie the ribbon and see your invitation, with the countdown, map, schedule and RSVP all inside.'],
+  ['What do my guests actually receive?', 'One private link. When they open it on their phone they break the wax seal and untie the ribbon (or, with The Grand Scroll, open the doors) and see your invitation, with the countdown, map, schedule and RSVP all inside.'],
   ['Do guests need to download anything?', 'No. It opens straight in their phone’s browser from WhatsApp, text, email or social media.'],
   ['Can one invite cover several events?', 'Yes. Ceremony and reception, a welcome dinner, a Christmas Eve party and Boxing Day, or a Mehndi, Nikah and Walima: each gets its own section with its own time and venue. Choose Bespoke and we’ll design the whole celebration as one invitation.'],
   ['Can it be in another language?', 'Yes. Signature includes a second language and Bespoke includes as many as you need, from Polish and Spanish to Urdu and Arabic, including right-to-left scripts.'],
-  ['How do RSVPs work?', 'Guests reply inside the invitation, saying who’s coming and how many, and you receive every reply.'],
+  ['How do RSVPs work?', 'Guests reply inside the invitation with their name, whether they’re coming, how many are in their party and an answer to a question you choose, such as dietary needs. You get an email for every reply, plus a private guest list with totals that you can download as a spreadsheet. RSVP comes with Signature and Bespoke.'],
+  ['How long does my link stay live?', 'Until 3 months after your celebration, so guests can look back at it. Then we switch it off and delete your guests’ replies. Want it kept longer? Just ask.'],
+  ['What happens to my guests’ details?', <>Replies are stored privately and shared only with you. We don’t sell anything, and there are no trackers or adverts in your invitation. Read our <a href="#privacy" className="font-semibold text-plum underline decoration-gold underline-offset-4">privacy policy</a>.</>],
   ...(promoOn() ? [['How does the Black Friday offer work?', `The first ${PROMO.freeCount} people to check out the ${PROMO.freePlan} plan with code ${PROMO.code} pay nothing. ${PROMO.salePlans.join(' and ')} are ${PROMO.salePct}% off automatically. The offer ends at 11:59pm on Monday 30 November 2026 (UK time) or when the free codes run out. You still get the full service: your private preview and rounds of changes.`]] : []),
   ['How do I order?', `Choose your plan and check out securely. You'll instantly get a short guide telling you what to send us at ${EMAIL}: names, date, venue and wording. Questions first? Email us any time.`],
   ['How long does it take?', `You’ll get a private draft to approve within ${TURNAROUND}. Need it sooner? Add express delivery.`],
+  ['What if I change my mind?', <>You can cancel for a full refund until we send your first draft. After that, see our <a href="#refunds" className="font-semibold text-plum underline decoration-gold underline-offset-4">refunds policy</a>. If anything we make isn’t right, we fix it free.</>],
   ['Is it only for weddings?', 'Not at all: birthdays, Christmas, New Year, engagements, christenings, baby showers, anniversaries, Eid, Diwali and more. If you’re celebrating it, we can seal it.'],
 ];
 const OCCASION_WORDS = ['Weddings', 'Christmas', 'Birthdays', 'Engagements', 'New Year', 'Christenings', 'Anniversaries', 'Baby showers', 'Eid', 'Diwali', 'Hen parties', 'Nikah', 'Graduations', 'Retirements'];
@@ -701,7 +705,7 @@ function Footer() {
         <div className="text-sm"><div className="mb-3 text-[11px] uppercase tracking-[.3em] text-gold">Explore</div>{[['Collection', '#collection'], ['Features', '#features'], ['Pricing', '#pricing'], ['FAQ', '#faq']].map(([l, h]) => <a key={h} href={h} className="block py-1 text-ivory/70 hover:text-ivory">{l}</a>)}</div>
         <div className="text-sm"><div className="mb-3 text-[11px] uppercase tracking-[.3em] text-gold">Follow</div>{SOCIALS.map(([s, h]) => <a key={s} href={h} target="_blank" rel="noopener" className="block py-1 text-ivory/70 hover:text-ivory">{s}</a>)}<a href={`mailto:${EMAIL}`} className="mt-2 block py-1 text-ivory/70 hover:text-ivory">{EMAIL}</a></div>
       </div>
-      <div className="mx-auto mt-12 flex max-w-6xl flex-wrap justify-between gap-2 border-t border-ivory/10 pt-6 text-xs text-ivory/45"><span>© 2026 {BRAND} · Bolton, UK</span><span>Invitations worth opening.</span></div>
+      <div className="mx-auto mt-12 flex max-w-6xl flex-wrap justify-between gap-2 border-t border-ivory/10 pt-6 text-xs text-ivory/45"><span>© 2026 {BRAND} · a trading name of Saif Bora · Bolton, UK</span><span className="flex gap-4">{[['Privacy', '#privacy'], ['Terms', '#terms'], ['Refunds', '#refunds']].map(([l, h]) => <a key={h} href={h} className="hover:text-ivory">{l}</a>)}</span></div>
     </footer>
   );
 }
@@ -723,6 +727,8 @@ export default function App() {
   const [scroll, setScroll] = useState(() => location.hash.startsWith('#scroll/') ? location.hash.slice(8) : null);
   const [live, setLive] = useState(() => location.hash);
   useEffect(() => { const on = () => { setStudio(location.hash.startsWith('#design')); setScroll(location.hash.startsWith('#scroll/') ? location.hash.slice(8) : null); setLive(location.hash); }; addEventListener('hashchange', on); return () => removeEventListener('hashchange', on); }, []);
+  const legal = live.match(/^#(privacy|terms|refunds)$/);
+  if (legal) return <LegalPage page={legal[1]} />;
   const inv = live.match(/^#i\/([\w-]+)/), guests = live.match(/^#g\/([\w-]+)\/([\w-]+)/);
   if (inv) return <LiveInvite code={inv[1]} />;
   if (guests) return <GuestList code={guests[1]} hostKey={guests[2]} />;
