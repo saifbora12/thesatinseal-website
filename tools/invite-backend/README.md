@@ -48,6 +48,19 @@ Photos: `{ "a": "photo", "key": "…", "data": "<base64>", "type": "image/jpeg" 
 
 To switch an invitation off: `{ "a": "off", "key": "…", "code": "…" }`.
 
+## Order details form
+Customers fill in their details at `https://thesatinseal.co.uk/order` (the site's `#order` route, in `source/src/Order.jsx`). Links can pre-fill the plan and where they bought it: `/order/signature/etsy`, `/order/bespoke/payhip`.
+
+With `API` set, the form POSTs `{ "a": "order", "ref": "TSS-XXXXX", "order": {…}, "summary": "…" }`. The script:
+- adds a row to the **orders** sheet (the full answers are in the `details` column as JSON; `status` starts as `new`)
+- emails thesatinseal@gmail.com the summary, with Reply-To set to the customer
+- emails the customer a "what happens next" confirmation (`orderEmail_` holds the wording; Saif approves changes to it)
+- limits each email address to 5 orders an hour, and 60 an hour overall
+
+Without `API`, the form opens a ready-written email to thesatinseal@gmail.com instead, so it works before the backend is live.
+
+**Updating an existing deployment:** paste the new `Code.gs`, save, run `setup` once (it adds the orders sheet), then **Deploy → Manage deployments → Edit → New version**. The web-app URL stays the same. Google may ask to authorise again because the script now uses CacheService.
+
 ## Testing locally
 `node mock.js Code.gs` runs this script against in-memory stand-ins for the Sheet, mail and lock services. The harness is `mock.js` in this folder. A Playwright click-through checked:
 - the invite opens

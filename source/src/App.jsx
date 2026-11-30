@@ -4,6 +4,7 @@ import { THEMES, OCCASIONS } from './themes.js';
 import Designer from './Designer.jsx';
 import ScrollInvite, { SCROLLS } from './Scroll.jsx';
 import { LiveInvite, GuestList } from './Live.jsx';
+import OrderForm from './Order.jsx';
 import { PromoBar, PromoPanel, CopyCode, salePrice, promoOn, fmt, PROMO } from './promo.jsx';
 import { useScrollProgress, usePageProgress, useInView, useTween, useCountUp, useNow, useTilt, useMagnet } from './hooks.js';
 
@@ -29,7 +30,7 @@ const FAQS = [
   ['Can it be in another language?', 'Yes. Signature includes a second language and Bespoke includes as many as you need, from Polish and Spanish to Urdu and Arabic, including right-to-left scripts.'],
   ['How do RSVPs work?', 'Guests reply inside the invitation, saying who’s coming and how many, and you receive every reply.'],
   ...(promoOn() ? [['How does the Black Friday offer work?', `The first ${PROMO.freeCount} people to check out the ${PROMO.freePlan} plan with code ${PROMO.code} pay nothing. ${PROMO.salePlans.join(' and ')} are ${PROMO.salePct}% off automatically. The offer ends at 11:59pm on Monday 30 November 2026 (UK time) or when the free codes run out. You still get the full service: your private preview and rounds of changes.`]] : []),
-  ['How do I order?', `Choose your plan and check out securely. You'll instantly get a short guide telling you what to send us at ${EMAIL}: names, date, venue and wording. Questions first? Email us any time.`],
+  ['How do I order?', `Choose your plan and check out securely. Straight after you pay, you'll get a link to a short form for your names, dates, venues and wording. It takes about five minutes. Questions first? Email us at ${EMAIL} any time.`],
   ['How long does it take?', `You’ll get a private draft to approve within ${TURNAROUND}. Need it sooner? Add express delivery.`],
   ['Is it only for weddings?', 'Not at all: birthdays, Christmas, New Year, engagements, christenings, baby showers, anniversaries, Eid, Diwali and more. If you’re celebrating it, we can seal it.'],
 ];
@@ -648,6 +649,7 @@ function Pricing() {
           {ADDONS.map(([a, p]) => <div key={a} className="flex justify-between border-b border-dashed border-plum/15 pb-2 text-plum"><span>{a}</span><span className="font-semibold">{p}</span></div>)}
         </div>
       </Reveal>
+      <Reveal className="mt-8 text-center text-plum/60">Already ordered? <a href="#order" className="font-semibold text-plum underline decoration-gold decoration-2 underline-offset-4">Send us your details</a></Reveal>
     </section>
   );
 }
@@ -726,6 +728,8 @@ export default function App() {
   const inv = live.match(/^#i\/([\w-]+)/), guests = live.match(/^#g\/([\w-]+)\/([\w-]+)/);
   if (inv) return <LiveInvite code={inv[1]} />;
   if (guests) return <GuestList code={guests[1]} hostKey={guests[2]} />;
+  const order = live.match(/^#order(?:\/(\w+))?(?:\/(\w+))?/);
+  if (order) return <OrderForm plan={order[1]} source={order[2]} />;
   if (scroll) return <ScrollPage id={scroll} />;
   if (studio) return (<><EmbossDefs /><Designer onClose={() => { history.replaceState(null, '', location.pathname + location.search); setStudio(false); scrollTo(0, 0); }} /></>);
   return <Site />;
