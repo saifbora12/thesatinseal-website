@@ -3,7 +3,7 @@ import { build } from 'esbuild';
 import { compile } from 'tailwindcss';
 import fs from 'node:fs';
 import path from 'node:path';
-const NM = '/opt/npm-tools/node_modules';
+const NM = process.env.NM || '/opt/npm-tools/node_modules';
 const r = await build({ entryPoints: ['src/main.jsx'], bundle: true, minify: true, write: false, format: 'iife', jsx: 'automatic', nodePaths: [NM], define: { 'process.env.NODE_ENV': '"production"' }, loader: { '.js': 'jsx', '.css': 'empty' } });
 const js = r.outputFiles[0].text;
 // tailwind candidates from source

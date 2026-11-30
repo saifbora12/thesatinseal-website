@@ -293,6 +293,10 @@ function Cover({ v, open, onOpen }) {
         <div style={{ position: 'absolute', inset: 0 }}><Wreath c={c} /></div>
         <div style={{ animation: 'gs-pulse 2.6s ease-in-out infinite' }}><WaxSeal c={c} mono={v.mono} /></div>
       </div>
+      {v.guest && <div style={{ position: 'absolute', top: '11%', left: 24, right: 24, textAlign: 'center', color: c.light }}>
+        <div style={{ fontFamily: SANS, fontSize: 9, letterSpacing: '.35em', color: c.accent, opacity: .85 }}>{v.guestLabel || 'SPECIALLY FOR'}</div>
+        <div style={{ fontFamily: SCRIPT, fontSize: v.guest.length > 22 ? 30 : 38, lineHeight: 1.15, marginTop: 8 }}>{v.guest}</div>
+      </div>}
       <div style={{ position: 'absolute', bottom: '13%', left: 0, right: 0, textAlign: 'center', fontFamily: SANS, fontSize: 10, letterSpacing: '.35em', color: c.accent, opacity: .85 }}>TAP THE SEAL TO OPEN</div>
     </button>
   </div>;
@@ -436,7 +440,7 @@ function Gifts({ v }) {
 
 function Rsvp({ v }) {
   const { c } = v; const [ref, on] = useReveal(.2);
-  const [name, setName] = useState(''), [yes, setYes] = useState(null), [n, setN] = useState(1), [note, setNote] = useState(''), [sent, setSent] = useState(false);
+  const [name, setName] = useState(v.guest || ''), [yes, setYes] = useState(null), [n, setN] = useState(1), [note, setNote] = useState(''), [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false), [err, setErr] = useState('');
   const submit = async (e) => {
     e.preventDefault(); if (!name.trim() || yes === null || busy) return;
@@ -477,6 +481,19 @@ function Rsvp({ v }) {
   </section>;
 }
 
+// Thank-you page: after the event the same link becomes a thank-you note (Wedding Suite, or the thank-you add-on).
+// v.thanks = { from?: ISO date it switches on (default: the day after v.date), title?, text?, on?: true to show it now }.
+export const thanking = (v, now = Date.now()) => !!v.thanks && (v.thanks.on === true || now >= (v.thanks.from ? new Date(v.thanks.from).getTime() : new Date(v.date).getTime() + 24 * 3600e3));
+function Thanks({ v }) {
+  const { c } = v; const [ref, on] = useReveal(.2); const t = v.thanks || {};
+  return <section ref={ref} style={{ background: c.light, color: c.ink, padding: '60px 28px', textAlign: 'center' }}>
+    <div style={{ ...rise(on), fontFamily: SCRIPT, fontSize: 50, lineHeight: 1.1 }}>{t.title || 'Thank you'}</div>
+    <div style={{ ...rise(on, .15), width: 60, height: 1, background: c.accent, margin: '18px auto' }} />
+    <p style={{ ...rise(on, .25), fontFamily: SERIF, fontSize: 19, lineHeight: 1.5, opacity: .85, margin: '0 auto', maxWidth: 380, whiteSpace: 'pre-line' }}>{t.text || 'Thank you for celebrating with us. Your love, your prayers and your company made our day.'}</p>
+    <div style={{ ...rise(on, .4), fontFamily: SERIF, fontStyle: 'italic', fontSize: 17, marginTop: 18, opacity: .75 }}>With love, {v.title.filter(Boolean).join(v.amp ? ` ${v.amp} ` : ' ')}</div>
+  </section>;
+}
+
 function Closing({ v }) {
   const { c } = v; const [ref, on] = useReveal(.3);
   return <section ref={ref} style={{ position: 'relative', minHeight: 420, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', color: c.light, overflow: 'hidden', padding: '60px 20px' }}>
@@ -512,6 +529,7 @@ export default function ScrollInvite({ v, openOnLoad = false, scrollRoot, height
   const onOpen = () => { setOpen(true); music.play(); };
   const h = height;
   // A section shows unless it's listed in v.hide or its details are missing.
+  const thanks = thanking(v);
   const show = (k) => !(v.hide || []).includes(k) && (k === 'schedule' ? v.schedule?.length : !!v[k]);
   return <div className="gs-root" style={{ position: 'relative', background: v.c.dark2, minHeight: '100%', overflowX: 'clip' }}>
     <style>{CSS}</style>
@@ -519,6 +537,10 @@ export default function ScrollInvite({ v, openOnLoad = false, scrollRoot, height
     {open && src && <div style={{ position: 'sticky', top: 0, height: 0, zIndex: 40, pointerEvents: 'none' }}><MusicButton c={v.c} playing={music.playing} onClick={music.toggle} /></div>}
     <div style={{ height: open ? 'auto' : h, overflow: 'hidden' }}>
       <Hero v={v} start={open} h={h} />
+      {thanks ? <>
+        <Thanks v={v} />
+        {show('story') && v.story.photos?.length > 0 && <Story v={v} />}
+      </> : <>
       {show('arch') && <ArchCard v={v} />}
       <SaveDate v={v} />
       <Countdown v={v} />
@@ -527,6 +549,7 @@ export default function ScrollInvite({ v, openOnLoad = false, scrollRoot, height
       {show('story') && <Story v={v} />}
       {show('gifts') && <Gifts v={v} />}
       {show('rsvp') && <Rsvp v={v} />}
+      </>}
       <Closing v={v} />
     </div>
   </div>;
