@@ -70,6 +70,18 @@ Without `API`, the form opens a ready-written email to thesatinseal@gmail.com in
 
 **Updating an existing deployment:** paste the new `Code.gs`, save, run `setup` once (it adds the orders sheet), then **Deploy → Manage deployments → Edit → New version**. The web-app URL stays the same. Google may ask to authorise again because the script now uses CacheService.
 
+## Free guest list and welcome emails
+The page at `https://thesatinseal.co.uk/guest-list` (`source/src/Freebie.jsx`) offers a free wedding guest list: a spreadsheet and a printable PDF in `/downloads/`, made by `tools/guest-list-freebie/`. The form POSTs `{ "a": "subscribe", "email", "name", "tips" }`. The script:
+- adds a row to the **subscribers** sheet and emails the download straight away (welcome email 1)
+- only if they ticked the box (`tips`), sends welcome emails 2, 3 and 4 on days 2, 4 and 8, from the daily `drip` trigger. The `consent` column records the wording they agreed to and when
+- deletes download-only addresses after 30 days (also in `drip`)
+- limits each address to 3 sign-ups an hour, and 80 an hour overall. Gmail lets the script send about 100 emails a day, and `drip` stops early if fewer than 5 are left
+- every email ends with an unsubscribe link, `/unsubscribe/<id>/<token>`, which calls `?a=unsub` and deletes the row
+
+`welcomeEmail_` holds the wording; Saif approves changes to it. The LAUNCH20 lines drop out by themselves after 31 January 2027.
+
+**Turning it on:** paste the new `Code.gs`, save, run `setupDrip` once (it adds the subscribers sheet and a daily 9am trigger for `drip`; Google asks to authorise triggers), then **Manage deployments → Edit → New version**.
+
 ## Testing locally
 `node mock.js Code.gs` runs this script against in-memory stand-ins for the Sheet, mail and lock services. The harness is `mock.js` in this folder. A Playwright click-through checked:
 - the invite opens

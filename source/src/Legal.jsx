@@ -9,7 +9,7 @@ const OWNER = 'Saif Bora';
 // Trading address (the law asks for a full postal address).
 const ADDRESS = '9 Faringdon Walk, Bolton, BL3 6XB, United Kingdom';
 const WHERE = ADDRESS || 'Bolton, Greater Manchester, United Kingdom';
-const UPDATED = '30 November 2026';
+const UPDATED = '1 December 2026';
 const KEEP = '3 months'; // how long after the last event a link stays live
 
 const Mail = () => <a href={`mailto:${EMAIL}`}>{EMAIL}</a>;
@@ -38,6 +38,11 @@ function Privacy() {
     <P>We use this information to make and deliver your invitation, to talk to you about your order, to send you an email each time a guest replies, and to keep the business records the law requires. Our legal bases are that we need it to carry out our contract with you, and that we are legally required to keep accounts.</P>
     <P>We will only send you marketing emails if you have asked us to, and you can stop them at any time.</P>
 
+    <H>If you download our free guest list</H>
+    <P>We ask for your email address, and your first name if you choose to give it, so that we can email you the download. Our legal basis is that you asked us to send it.</P>
+    <P>If you tick the box to hear from us, we also send you three short wedding planning emails over the following week, then occasional news and offers. Our legal basis is your consent, and we record when you gave it. Every email has an unsubscribe link. Using it deletes your address from our list straight away, or you can just reply “unsubscribe”.</P>
+    <P>The download itself is a file on your own device. We can’t see what you write in it.</P>
+
     <H>If you are a guest</H>
     <P>When you open an invitation, we do not ask who you are and we do not track you. If you reply to the RSVP, we collect your name, whether you are coming, how many people are in your party and your answer to the host’s question (for example, dietary needs).</P>
     <P>We store your reply so that the host can see it. The host receives it by email and on a private guest list, which they can download. We use it for nothing else. Our legal basis is our legitimate interest, and the host’s, in organising the event you have been invited to.</P>
@@ -56,7 +61,7 @@ function Privacy() {
     <H>Who we share information with</H>
     <P>We do not sell personal information. We share it only with the services that help us run the business:</P>
     <L items={[
-      'Google (Gmail, Google Sheets, Google Drive and Apps Script), where order emails, invitation details, photos and guest replies are stored',
+      'Google (Gmail, Google Sheets, Google Drive and Apps Script), where order emails, invitation details, photos, guest replies and our email list are stored, and which sends our emails',
       'Payhip, Stripe and PayPal, or Etsy, to take payments and handle orders',
       'GitHub, which hosts this website',
     ]} />
@@ -67,6 +72,7 @@ function Privacy() {
       `Invitations and guest replies: each invitation stays live until ${KEEP} after the last event in it, unless the host asks us to keep it longer or delete it sooner. After that, the guest replies are deleted automatically, and the invitation is switched off and its details and photos are deleted.`,
       'Emails and design files from your order: up to 12 months after your event, so that we can help with any questions.',
       'Order and payment records: 6 years, because HMRC requires us to keep business records.',
+      'Free guest list sign-ups: if you didn’t tick the box to hear from us, your email address is deleted 30 days after we send the download. If you did, we keep it until you unsubscribe.',
     ]} />
     <P>Copies that a host has downloaded, or the RSVP emails sent to them, are kept by the host, not by us.</P>
 

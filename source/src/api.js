@@ -26,3 +26,6 @@ export const getGuests = (code, key) => get({ a: 'guests', i: code, k: key });
 export const sendRsvp = (code, reply) => post({ a: 'rsvp', c: code, ...reply });
 // Order details form (#order). Public, like RSVPs; the backend emails both sides.
 export const sendOrder = (o) => post({ a: 'order', ...o });
+// Free guest list (#guest-list): emails the download (and the planning emails if ticked).
+export const subscribe = (s) => post({ a: 'subscribe', ...s });
+export const unsubscribe = (id, token) => get({ a: 'unsub', i: id, t: token });
