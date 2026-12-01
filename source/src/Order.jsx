@@ -35,7 +35,7 @@ const MUSIC = [['default', 'The design’s own track'], ...TRACKS, ['none', 'No 
 const KEY = 'tss-order';
 const blankEvent = () => ({ name: '', date: '', time: '', venue: '', address: '' });
 const blank = { source: '', orderNo: '', plan: '', name: '', email: '', phone: '', occasion: '', design: '', names: '', wording: '', events: [blankEvent()],
-  dress: '', gifts: '', rsvpBy: '', rsvpQ: '', rsvpEmail: '', language: '', music: '', secret: '', colours: '', monogram: '', addons: [], sendBy: '', notes: '', agree: false, hp: '' };
+  dress: '', gifts: '', rsvpBy: '', rsvpQ: '', rsvpEmail: '', language: '', music: '', secret: '', colours: '', monogram: '', addons: [], sendBy: '', notes: '', referrer: '', agree: false, hp: '' };
 
 const ref = () => 'TSS-' + Array.from({ length: 5 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
 const label = (list, v) => (list.find(x => x[0] === v) || [, v])[1];
@@ -56,7 +56,7 @@ export function summary(o, r) {
   add('Second language', o.language); add('Music', o.music && label(MUSIC, o.music)); add('Scratch-to-reveal message', o.secret);
   add('Colours to match', o.colours); add('Monogram letters', o.monogram);
   add('Add-ons wanted', o.addons.filter(a => !(INCLUDED[o.plan] || []).includes(a)).map(a => label(ADDONS, a)).join(', '));
-  add('Needs to go out by', o.sendBy); add('Anything else', o.notes);
+  add('Needs to go out by', o.sendBy); add('Anything else', o.notes); add('Recommended by', o.referrer);
   return L.join('\n');
 }
 
@@ -219,6 +219,7 @@ export default function OrderForm({ plan: planArg, source: sourceArg }) {
         </Field>
         <Field label="When do you need to send it?" hint="So we can make sure it’s ready in time"><input type="date" {...inp('sendBy')} /></Field>
         <Field label="Anything else?" wide><textarea {...inp('notes')} rows={3} placeholder="Ideas, inspiration, things to avoid…" /></Field>
+        <Field label="Who recommended us?" hint="Optional. If a venue, mehndi artist, photographer or friend sent you, tell us who so we can thank them" wide><input {...inp('referrer')} placeholder="e.g. their business name or partner code" /></Field>
       </Section>
 
       <div className="absolute -left-[9999px]" aria-hidden="true"><input tabIndex={-1} autoComplete="off" value={o.hp} onChange={e => set({ hp: e.target.value })} name="website" /></div>
