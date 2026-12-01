@@ -52,12 +52,12 @@ function title_(cfg) { const amp = cfg.amp === '' ? ' ' : ` ${cfg.amp || '&'} `;
 function doGet(e) {
   const p = e.parameter || {};
   if (p.a === 'invite') {
-    const inv = findInvite_(clean_(p.c, 40));
+    const inv = findInvite_(clean_(p.i || p.c, 40));
     if (!inv || /^(off|deleted)$/.test(inv.status)) return fail_('not found');
     return json_({ ok: true, invite: inv.config });
   }
   if (p.a === 'guests') {
-    const inv = findInvite_(clean_(p.c, 40));
+    const inv = findInvite_(clean_(p.i || p.c, 40));
     if (!inv || !p.k || p.k !== inv.hostKey) return fail_('not found');
     const rows = sheet_('rsvps').getDataRange().getValues().slice(1).filter(r => r[0] === inv.code);
     const replies = rows.map(r => ({ t: new Date(r[1]).toISOString(), name: r[2], yes: r[3] === 'Yes', n: r[4], note: r[5] })).reverse();
