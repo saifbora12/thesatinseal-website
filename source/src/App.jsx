@@ -7,6 +7,7 @@ import { LiveInvite, GuestList, QrCard } from './Live.jsx';
 import LegalPage from './Legal.jsx';
 import OrderForm from './Order.jsx';
 import PartnerPage from './Partners.jsx';
+import RamadanPage, { ramadanLive } from './Ramadan.jsx';
 import { PromoBar, CopyCode, salePrice, promoOn, fmt, PROMO } from './promo.jsx';
 import { useScrollProgress, usePageProgress, useInView, useTween, useCountUp, useNow, useTilt, useMagnet } from './hooks.js';
 
@@ -111,7 +112,7 @@ function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => { const on = () => setScrolled(scrollY > 30); on(); addEventListener('scroll', on, { passive: true }); return () => removeEventListener('scroll', on); }, []);
-  const links = [['Design yours', '#design'], ['Collection', '#collection'], ['Grand Scroll', '#grand-scroll'], ['Features', '#features'], ['Pricing', '#pricing'], ['FAQ', '#faq']];
+  const links = [...(ramadanLive() ? [['Ramadan', '#ramadan']] : []), ['Design yours', '#design'], ['Collection', '#collection'], ['Grand Scroll', '#grand-scroll'], ['Features', '#features'], ['Pricing', '#pricing'], ['FAQ', '#faq']];
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled ? 'pb-2' : 'pb-4'}`}>
       <PromoBar />
@@ -768,6 +769,7 @@ export default function App() {
   if (guests) return <GuestList code={guests[1]} hostKey={guests[2]} />;
   const order = live.match(/^#order(?:\/(\w+))?(?:\/(\w+))?/);
   if (order) return <OrderForm plan={order[1]} source={order[2]} />;
+  if (/^#ramadan\/?$/.test(live)) return <RamadanPage />;
   if (scroll) return <ScrollPage id={scroll} />;
   if (studio) return (<><EmbossDefs /><Designer onClose={() => { history.replaceState(null, '', location.pathname + location.search); setStudio(false); scrollTo(0, 0); }} /></>);
   return <Site />;

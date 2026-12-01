@@ -14,10 +14,10 @@ import { hasApi, sendOrder } from './api.js';
 /* ------------------------------------------------------------------ */
 
 const EMAIL = 'thesatinseal@gmail.com';
-const PLANS = ['Essential', 'Signature', 'Wedding Suite', 'Bespoke'];
-const PLAN_SLUGS = { suite: 'Wedding Suite', weddingsuite: 'Wedding Suite' };
+const PLANS = ['Essential', 'Signature', 'Wedding Suite', 'Bespoke', 'Ramadan Hosting Pack', 'Greeting card'];
+const PLAN_SLUGS = { suite: 'Wedding Suite', weddingsuite: 'Wedding Suite', ramadan: 'Ramadan Hosting Pack', card: 'Greeting card', community: 'Signature' };
 const SOURCES = [['payhip', 'Our website'], ['etsy', 'Etsy'], ['none', 'Not yet, I’m asking first']];
-const OCCASIONS = ['Wedding', 'Nikah', 'Mehndi', 'Walima', 'Engagement', 'Save the Date', 'Birthday', 'Baby shower', 'Christening', 'Anniversary', 'Eid', 'Diwali', 'Christmas', 'New Year', 'Other'];
+const OCCASIONS = ['Wedding', 'Nikah', 'Mehndi', 'Walima', 'Engagement', 'Save the Date', 'Birthday', 'Baby shower', 'Christening', 'Anniversary', 'Iftar', 'Ramadan', 'Eid', 'Diwali', 'Christmas', 'New Year', 'Other'];
 const DESIGNS = [
   ...SCROLLS.map(s => [`scroll:${s.id}`, `The Grand Scroll · ${s.name} (${s.label})`]),
   ...THEMES.map(t => [`env:${t.id}`, `Envelope · ${t.name} (${t.occasion})`]),
@@ -75,9 +75,9 @@ function Section({ n, title, sub, children }) {
 
 export const NEXT_STEPS = (plan, express) => [
   ['We check your details', 'We read everything within one working day and email you if anything is missing.'],
-  ['You get a private draft', `Your first draft arrives within ${express ? '48 hours with express delivery' : `3–5 working days${plan === 'Bespoke' ? ', or sooner, as Bespoke orders get priority' : ''}`}. Nobody else can see it.`],
-  ['You ask for changes', `Reply with anything you’d like changed. ${plan === 'Essential' ? 'Essential includes 2 rounds' : plan === 'Signature' ? 'Signature includes 4 rounds' : plan === 'Wedding Suite' ? 'The Wedding Suite includes 4 rounds' : plan === 'Bespoke' ? 'Bespoke includes 4 rounds' : 'Your plan sets how many rounds you get'}.`],
-  ['You share your link', 'Once you’re happy, we send your invitation link to share on WhatsApp, text or email' + (plan && plan !== 'Essential' ? ', plus your private guest list link for RSVPs' + (plan === 'Wedding Suite' ? ' and each guest’s own link.' : '.') : '.')],
+  ['You get a private draft', `Your first draft arrives within ${express ? '48 hours with express delivery' : `${plan === 'Greeting card' ? '2 working days' : '3–5 working days'}${plan === 'Bespoke' ? ', or sooner, as Bespoke orders get priority' : ''}`}. Nobody else can see it.`],
+  ['You ask for changes', `Reply with anything you’d like changed. ${plan === 'Essential' ? 'Essential includes 2 rounds' : plan === 'Signature' ? 'Signature includes 4 rounds' : plan === 'Wedding Suite' ? 'The Wedding Suite includes 4 rounds' : plan === 'Bespoke' ? 'Bespoke includes 4 rounds' : plan === 'Ramadan Hosting Pack' ? 'The Ramadan Hosting Pack includes 2 rounds' : plan === 'Greeting card' ? 'Greeting cards include 1 round' : 'Your plan sets how many rounds you get'}.`],
+  ['You share your link', 'Once you’re happy, we send your invitation link to share on WhatsApp, text or email' + (plan && plan !== 'Essential' && plan !== 'Greeting card' ? ', plus your private guest list link for RSVPs' + (plan === 'Wedding Suite' ? ' and each guest’s own link.' : '.') : '.')],
 ];
 
 function Done({ o, r, mailed }) {
@@ -122,7 +122,8 @@ export default function OrderForm({ plan: planArg, source: sourceArg }) {
   const inp = (k, extra = {}) => ({ className: inputCls, value: o[k], onChange: e => set({ [k]: e.target.value }), ...extra });
   const setEvent = (i, p) => set({ events: o.events.map((e, j) => j === i ? { ...e, ...p } : e) });
   const toggle = (a) => set({ addons: o.addons.includes(a) ? o.addons.filter(x => x !== a) : [...o.addons, a] });
-  const plus = o.plan === 'Signature' || o.plan === 'Wedding Suite' || o.plan === 'Bespoke';
+  const plus = o.plan === 'Signature' || o.plan === 'Wedding Suite' || o.plan === 'Bespoke' || o.plan === 'Ramadan Hosting Pack';
+  const full = plus && o.plan !== 'Ramadan Hosting Pack'; // music, scratch-to-reveal and photos
   const included = INCLUDED[o.plan] || [];
   const multi = o.occasion === 'Wedding' || o.occasion === 'Nikah' || o.occasion === 'Mehndi' || o.occasion === 'Walima';
   const missing = useMemo(() => {
@@ -186,7 +187,8 @@ export default function OrderForm({ plan: planArg, source: sourceArg }) {
         </div>)}
         <div className="sm:col-span-2">
           <button type="button" onClick={() => set({ events: [...o.events, blankEvent()] })} className="rounded-full border border-dashed border-plum/30 px-4 py-2 text-sm font-semibold text-plum hover:border-plum/60">+ Add another event</button>
-          {o.events.length > 1 && o.plan && o.plan !== 'Bespoke' && <p className="mt-2 text-xs text-plum/60">Each extra event is +£20 on {o.plan}. Bespoke includes them all. We’ll confirm before we start.</p>}
+          {o.plan === 'Ramadan Hosting Pack' && <p className="mt-2 text-xs text-plum/60">The Ramadan Hosting Pack includes up to three iftar evenings and your Eid party. Add each one as its own event.</p>}
+          {o.events.length > (o.plan === 'Ramadan Hosting Pack' ? 4 : 1) && o.plan && o.plan !== 'Bespoke' && <p className="mt-2 text-xs text-plum/60">Each extra event is +£20 on {o.plan}. Bespoke includes them all. We’ll confirm before we start.</p>}
         </div>
       </Section>
 
@@ -198,14 +200,16 @@ export default function OrderForm({ plan: planArg, source: sourceArg }) {
           <Field label="A question for guests" hint="e.g. Any dietary needs?"><input {...inp('rsvpQ')} /></Field>
           <Field label="Send RSVP emails to" hint="Leave blank to use your email above"><input {...inp('rsvpEmail', { type: 'email' })} /></Field>
           <Field label={o.plan === 'Bespoke' ? 'Other languages' : 'Second language'} hint="e.g. Urdu, Arabic, Polish"><input {...inp('language')} /></Field>
+          {full && <>
           <Field label="Music as it opens" hint={TRACKS.some(t => t[0] === o.music) ? <button type="button" className="underline" onClick={() => { try { const a = new Audio(`/music/${o.music}.mp3`); a.play(); setTimeout(() => a.pause(), 15000); } catch (e) {} }}>Play a 15-second preview</button> : 'Our own original music, written for The Satin Seal'}><select {...inp('music')}><option value="">Choose…</option>{MUSIC.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
           <Field label="Scratch-to-reveal message" hint="A date or secret revealed under gold foil"><input {...inp('secret')} /></Field>
+          </>}
         </>}
         {o.plan === 'Bespoke' && <>
           <Field label="Colours to match" hint="Your outfits, flowers or décor. You can send photos by email."><input {...inp('colours')} /></Field>
           <Field label="Monogram letters for your seal" hint="1–3 characters, e.g. S&Y"><input {...inp('monogram', { maxLength: 5 })} /></Field>
         </>}
-        <p className="text-sm text-plum/60 sm:col-span-2">{plus ? 'Photos: after you send this, just reply to our email with your favourites attached.' : 'Want RSVPs, photos, music or a second language? Those come with Signature, and you can upgrade at any time.'}</p>
+        <p className="text-sm text-plum/60 sm:col-span-2">{full ? 'Photos: after you send this, just reply to our email with your favourites attached.' : (plus ? 'Want photos and music too? Those come with Signature.' : 'Want RSVPs, photos, music or a second language? Those come with Signature, and you can upgrade at any time.')}</p>
       </Section>
 
       <Section n="5" title="Extras and timing">
