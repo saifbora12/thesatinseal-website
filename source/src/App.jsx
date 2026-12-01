@@ -6,6 +6,7 @@ import ScrollInvite, { SCROLLS, MUSIC, musicSrc } from './Scroll.jsx';
 import { LiveInvite, GuestList, QrCard } from './Live.jsx';
 import LegalPage from './Legal.jsx';
 import OrderForm from './Order.jsx';
+import PartnerPage from './Partners.jsx';
 import { PromoBar, CopyCode, salePrice, promoOn, fmt, PROMO } from './promo.jsx';
 import { useScrollProgress, usePageProgress, useInView, useTween, useCountUp, useNow, useTilt, useMagnet } from './hooks.js';
 
@@ -731,7 +732,7 @@ function Footer() {
     <footer className="bg-plum px-5 pb-10 pt-16 text-ivory">
       <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
         <div><Logo light /><p className="mt-4 max-w-xs text-sm text-ivory/60">Interactive digital invitations for every celebration, designed by hand in the UK.</p></div>
-        <div className="text-sm"><div className="mb-3 text-[11px] uppercase tracking-[.3em] text-gold">Explore</div>{[['Collection', '#collection'], ['Features', '#features'], ['Pricing', '#pricing'], ['FAQ', '#faq']].map(([l, h]) => <a key={h} href={h} className="block py-1 text-ivory/70 hover:text-ivory">{l}</a>)}</div>
+        <div className="text-sm"><div className="mb-3 text-[11px] uppercase tracking-[.3em] text-gold">Explore</div>{[['Collection', '#collection'], ['Features', '#features'], ['Pricing', '#pricing'], ['FAQ', '#faq'], ['Recommended suppliers', '#suppliers'], ['Become a partner', '#partners']].map(([l, h]) => <a key={h} href={h} className="block py-1 text-ivory/70 hover:text-ivory">{l}</a>)}</div>
         <div className="text-sm"><div className="mb-3 text-[11px] uppercase tracking-[.3em] text-gold">Follow</div>{SOCIALS.map(([s, h]) => <a key={s} href={h} target="_blank" rel="noopener" className="block py-1 text-ivory/70 hover:text-ivory">{s}</a>)}<a href={`mailto:${EMAIL}`} className="mt-2 block py-1 text-ivory/70 hover:text-ivory">{EMAIL}</a></div>
       </div>
       <div className="mx-auto mt-12 flex max-w-6xl flex-wrap justify-between gap-2 border-t border-ivory/10 pt-6 text-xs text-ivory/45"><span>© 2026 {BRAND} · a trading name of Saif Bora · Bolton, UK</span><span className="flex gap-4">{[['Privacy', '#privacy'], ['Terms', '#terms'], ['Refunds', '#refunds']].map(([l, h]) => <a key={h} href={h} className="hover:text-ivory">{l}</a>)}</span></div>
@@ -758,6 +759,8 @@ export default function App() {
   useEffect(() => { const on = () => { setStudio(location.hash.startsWith('#design')); setScroll(location.hash.startsWith('#scroll/') ? location.hash.slice(8) : null); setLive(location.hash); }; addEventListener('hashchange', on); return () => removeEventListener('hashchange', on); }, []);
   const legal = live.match(/^#(privacy|terms|refunds)$/);
   if (legal) return <LegalPage page={legal[1]} />;
+  const partner = live.match(/^#(partners|suppliers)$/);
+  if (partner) return <PartnerPage page={partner[1]} />;
   const qr = live.match(/^#qr\/([\w-]+)/);
   if (qr) return <QrCard code={qr[1]} />;
   const inv = live.match(/^#i\/([\w-]+)(?:\/([\w-]+))?/), guests = live.match(/^#g\/([\w-]+)\/([\w-]+)/);
