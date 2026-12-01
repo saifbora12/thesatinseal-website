@@ -6,7 +6,7 @@ import ScrollInvite, { SCROLLS, MUSIC, musicSrc } from './Scroll.jsx';
 import { LiveInvite, GuestList, QrCard } from './Live.jsx';
 import LegalPage from './Legal.jsx';
 import OrderForm from './Order.jsx';
-import { PromoBar, PromoPanel, CopyCode, salePrice, promoOn, fmt, PROMO } from './promo.jsx';
+import { PromoBar, CopyCode, salePrice, promoOn, fmt, PROMO } from './promo.jsx';
 import { useScrollProgress, usePageProgress, useInView, useTween, useCountUp, useNow, useTilt, useMagnet } from './hooks.js';
 
 /* ------------------------------------------------------------------ */
@@ -38,7 +38,7 @@ const FAQS = [
   ['Can older guests open it without a link?', 'Add a QR card for £5. It’s a print-ready card with your names, date and a code they scan with their phone camera to open the invitation. Print it at home or tuck it into a card.'],
   ['How long does my link stay live?', 'Until 3 months after your celebration, so guests can look back at it. Then we switch it off and delete your guests’ replies. Want it kept longer? Just ask.'],
   ['What happens to my guests’ details?', <>Replies are stored privately and shared only with you. We don’t sell anything, and there are no trackers or adverts in your invitation. Read our <a href="#privacy" className="font-semibold text-plum underline decoration-gold underline-offset-4">privacy policy</a>.</>],
-  ...(promoOn() ? [['How does the Black Friday offer work?', `The first ${PROMO.freeCount} people to check out the ${PROMO.freePlan} plan with code ${PROMO.code} pay nothing. ${PROMO.salePlans.join(' and ')} are ${PROMO.salePct}% off automatically. The offer ends at 11:59pm on Monday 30 November 2026 (UK time) or when the free codes run out. You still get the full service: your private preview and rounds of changes.`]] : []),
+  ...(promoOn() ? [['How does the launch offer work?', `Every invitation plan is ${PROMO.salePct}% off until 11:59pm on Sunday 31 January 2027 (UK time). Enter code ${PROMO.code} at checkout. Add-ons are full price. You still get the full service: your private preview and rounds of changes.`]] : []),
   ['Can our invitation play our song?', 'We can’t use chart, film or other well-known songs: they’re protected by copyright and can’t be played inside an invitation without a licence. Instead, Signature and Bespoke invitations play a track from our own original library, written for The Satin Seal: a piano waltz, warm piano and strings, festive bells, party pop, drone and hand drums, a music-box lullaby, or a peaceful fountain and birdsong with no instruments at all. You can also choose no music. If you’ve recorded something yourselves, we can use that instead.'],
   ['How do I order?', `Choose your plan and check out securely. Straight after you pay, you'll get a link to a short form for your names, dates, venues and wording. It takes about five minutes. Questions first? Email us at ${EMAIL} any time.`],
   ['How long does it take?', `You’ll get a private draft to approve within ${TURNAROUND}. Need it sooner? Add express delivery.`],
@@ -195,7 +195,7 @@ function Hero() {
             <div className={`mt-6 flex flex-wrap items-center gap-3 transition-opacity duration-500 md:mt-8 ${step === 0 || step === 4 ? 'opacity-100' : 'pointer-events-none opacity-0 md:opacity-30'}`}>
               <Button href="#design">Design your own</Button>
               <Button href="#collection" variant="ghost">Explore designs</Button>
-              {promoOn() ? <span className="rounded-full bg-[#140c10] px-3 py-1.5 text-xs font-semibold text-ivory">Black Friday: first {PROMO.freeCount} invites <b className="text-gold">FREE</b></span> : <span className="text-sm text-plum/60">From <b className="text-plum">£{PRICE_FROM}</b></span>}
+              {promoOn() ? <span className="rounded-full bg-plum px-3 py-1.5 text-xs font-semibold text-ivory">Launch offer: <b className="text-gold">{PROMO.salePct}% off</b> until {PROMO.endLabel}</span> : <span className="text-sm text-plum/60">From <b className="text-plum">£{PRICE_FROM}</b></span>}
             </div>
             <div className={`mt-6 hidden items-center gap-2 text-xs uppercase tracking-[.3em] text-plum/50 transition-opacity md:flex ${step === 0 ? 'opacity-100' : 'opacity-0'}`}>
               <span className="uv-scrollmouse" /> Scroll to open
@@ -654,14 +654,14 @@ function PlanCard({ plan, i }) {
           {(() => { const sp = salePrice(plan.name, plan.price); return sp === null
             ? <div className="my-6 flex items-baseline gap-1"><span className="font-serif text-6xl">£{plan.price}</span><span className="text-sm opacity-60">one-off</span></div>
             : <div className="my-6">
-                <span className="mb-2 inline-block rounded-full bg-[#140c10] px-3 py-1 text-[10px] font-bold uppercase tracking-[.2em] text-gold ring-1 ring-gold/40">Black Friday</span>
-                <div className="flex items-baseline gap-2"><span className="font-serif text-6xl">{sp === 0 ? 'Free' : `£${fmt(sp)}`}</span><span className="text-lg line-through opacity-50">£{plan.price}</span></div>
-                <div className="mt-1 text-xs opacity-70">{sp === 0 ? <>First {PROMO.freeCount} only · code <CopyCode dark={plan.popular} className="ml-1 align-middle" /></> : `${PROMO.salePct}% off, applied automatically`}</div>
+                <span className="mb-2 inline-block rounded-full bg-[#140c10] px-3 py-1 text-[10px] font-bold uppercase tracking-[.2em] text-gold ring-1 ring-gold/40">Launch offer</span>
+                <div className="flex items-baseline gap-2"><span className="font-serif text-6xl">£{fmt(sp)}</span><span className="text-lg line-through opacity-50">£{plan.price}</span></div>
+                <div className="mt-1 text-xs opacity-70"><>{PROMO.salePct}% off until {PROMO.endLabel} · code <CopyCode dark={plan.popular} className="ml-1 align-middle" /></></div>
               </div>; })()}
           <ul className="mb-8 space-y-3 text-sm">
             {plan.features.map(f => <li key={f} className="flex gap-3"><span className={plan.popular ? 'text-gold' : 'text-mauve'}>✦</span>{f}</li>)}
           </ul>
-          <Button href={plan.url} variant={plan.popular ? 'gold' : 'dark'} className="mt-auto justify-center">{salePrice(plan.name, plan.price) === 0 ? `Claim free ${plan.name}` : (plan.cta || `Choose ${plan.name}`)}</Button>
+          <Button href={plan.url} variant={plan.popular ? 'gold' : 'dark'} className="mt-auto justify-center">{plan.cta || `Choose ${plan.name}`}</Button>
         </div>
       </div>
     </Reveal>
@@ -783,7 +783,6 @@ function Site() {
       <main>
         <Hero />
         <Marquee />
-        <PromoPanel />
         <Collection onOpen={setDemo} />
         <GrandScroll />
         <Features />
