@@ -18,6 +18,8 @@ The website repo is public, so it never holds customer details. It only knows ea
    - Execute as: **Me**
    - Who has access: **Anyone**
 5. Copy the web-app URL into `source/src/api.js` as `API`, then rebuild and push.
+   - The live deployment is "Live – invitations, RSVPs and order form" (set up 1 Dec 2026). Always update it with **Manage deployments → Edit → New version** so the URL stays the same.
+   - GET requests pass the invite code as `i`, not `c`: Apps Script reserves the `c` URL parameter and answers "Page not found". (`doGet` still accepts `c` as a fallback, which only works locally.)
 6. Under **Triggers**, add a daily time-driven trigger for `tidy`. Once an invitation's `deleteAfter` date has passed, it deletes the guest replies, bins the photos, clears the host's email and the invitation details, and marks it `deleted`. The privacy policy promises this, so always set `deleteAfter` to 3 months after the last event.
 
 The admin key is in **Project Settings → Script properties → ADMIN_KEY**. Keep it out of the repo.

@@ -1,8 +1,9 @@
 // Backend for real customer invitations: a Google Apps Script web app
 // (code in tools/invite-backend/Code.gs). It stores each invitation's
 // details, saves RSVPs to a Google Sheet and emails the host.
-// Leave API empty until the script is deployed; demos keep working without it.
-export const API = '';
+// Web-app URL of the live deployment (Deploy → Manage deployments). Demos work without it.
+// GET uses `i` for the invite code because Apps Script reserves the `c` URL parameter.
+export const API = 'https://script.google.com/macros/s/AKfycbznfUP03SuS2cR-f0syONTB2O50ahxib8dYAu9CGkGDADusr6AmiQZtxF77wI0VlcU8lw/exec';
 
 export const hasApi = () => !!API;
 
@@ -20,8 +21,8 @@ async function get(params) {
   return j;
 }
 
-export const getInvite = (code) => get({ a: 'invite', c: code });
-export const getGuests = (code, key) => get({ a: 'guests', c: code, k: key });
+export const getInvite = (code) => get({ a: 'invite', i: code });
+export const getGuests = (code, key) => get({ a: 'guests', i: code, k: key });
 export const sendRsvp = (code, reply) => post({ a: 'rsvp', c: code, ...reply });
 // Order details form (#order). Public, like RSVPs; the backend emails both sides.
 export const sendOrder = (o) => post({ a: 'order', ...o });
