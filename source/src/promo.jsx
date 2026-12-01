@@ -7,7 +7,7 @@ export const PROMO = {
   end: new Date('2027-01-31T23:59:59Z'), // UK time = GMT in January
   code: 'LAUNCH20',
   salePct: 20,
-  salePlans: ['Essential', 'Signature', 'Wedding Suite', 'Bespoke'],
+  salePlans: ['Essential', 'Signature', 'Wedding Suite', 'Bespoke', 'Ramadan Hosting Pack'],
   endLabel: '31 January',
 };
 export const promoOn = (now = Date.now()) => now >= PROMO.start && now <= PROMO.end;
