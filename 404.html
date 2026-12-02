@@ -14,10 +14,12 @@
   // /order (or /order/<plan>/<source>) opens the order details form.
   var m = location.pathname.match(/^\/(i|g|qr)\/([\w-]+(?:\/[\w-]+)?)\/?$/);
   // /privacy, /terms and /refunds open the policy pages; /ramadan the Ramadan and Eid page;
-  // /partners and /suppliers the partner pages.
-  var p = location.pathname.match(/^\/(privacy|terms|refunds|ramadan|partners|suppliers)\/?$/i);
+  // /partners and /suppliers the partner pages; /guest-list the free guest list download.
+  // /unsubscribe/<id>/<token> stops the guest list emails.
+  var p = location.pathname.match(/^\/(privacy|terms|refunds|ramadan|partners|suppliers|guest-list)\/?$/i);
+  var u = location.pathname.match(/^\/unsubscribe\/([\w-]+\/[\w-]+)\/?$/);
   var o = location.pathname.match(/^\/order((?:\/\w+){0,2})\/?$/i);
-  location.replace(m ? '/#' + m[1] + '/' + m[2] : p ? '/#' + p[1].toLowerCase() : o ? '/#order' + o[1].toLowerCase() : '/');
+  location.replace(m ? '/#' + m[1] + '/' + m[2] : u ? '/#unsubscribe/' + u[1] : p ? '/#' + p[1].toLowerCase() : o ? '/#order' + o[1].toLowerCase() : '/');
 </script>
 </head>
 <body style="background:#3a1d2a"></body>
