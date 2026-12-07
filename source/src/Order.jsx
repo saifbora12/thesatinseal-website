@@ -35,7 +35,7 @@ const MUSIC = [['default', 'The design’s own track'], ...TRACKS, ['none', 'No 
 const KEY = 'tss-order';
 const blankEvent = () => ({ name: '', date: '', time: '', venue: '', address: '' });
 const blank = { source: '', orderNo: '', plan: '', name: '', email: '', phone: '', occasion: '', design: '', names: '', wording: '', events: [blankEvent()],
-  dress: '', gifts: '', rsvpBy: '', rsvpQ: '', rsvpEmail: '', language: '', music: '', secret: '', colours: '', monogram: '', addons: [], sendBy: '', notes: '', referrer: '', agree: false, hp: '' };
+  dress: '', gifts: '', rsvpBy: '', rsvpQ: '', rsvpEmail: '', language: '', music: '', secret: '', colours: '', monogram: '', addons: [], sendBy: '', notes: '', referrer: '', studioLink: '', agree: false, hp: '' };
 
 const ref = () => 'TSS-' + Array.from({ length: 5 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
 const label = (list, v) => (list.find(x => x[0] === v) || [, v])[1];
@@ -48,7 +48,7 @@ export function summary(o, r) {
   add('Bought on', label(SOURCES, o.source)); add('Order number / Etsy username', o.orderNo); add('Plan', o.plan);
   add('Name', o.name); add('Email', o.email); add('Phone / WhatsApp', o.phone);
   L.push('');
-  add('Occasion', o.occasion); add('Design', label(DESIGNS, o.design));
+  add('Occasion', o.occasion); add('Design', label(DESIGNS, o.design)); add('Studio design link', o.design === 'studio' && o.studioLink);
   add('Names on the invitation', o.names); add('Wording', o.wording);
   o.events.forEach((e, i) => { if (Object.values(e).some(Boolean)) add(`Event ${i + 1}`, [e.name, e.date, e.time, e.venue, e.address].filter(Boolean).join(' · ')); });
   add('Dress code', o.dress); add('Gift list link', o.gifts);
@@ -172,6 +172,7 @@ export default function OrderForm({ plan: planArg, source: sourceArg }) {
       <Section n="2" title="The invitation">
         <Field label="Occasion *"><select {...inp('occasion')}><option value="">Choose…</option>{OCCASIONS.map(x => <option key={x}>{x}</option>)}</select></Field>
         <Field label="Design" hint={<>See them all on <a className="underline" href="#collection" target="_blank">our designs page</a></>}><select {...inp('design')}><option value="">Choose…</option>{DESIGNS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+        {o.design === 'studio' && o.studioLink && <div className="rounded-2xl bg-gold/15 px-4 py-3 text-sm text-plum sm:col-span-2">✓ Your studio design is attached, along with the names, date, venue and colours you chose. <a className="font-semibold underline" href={o.studioLink.replace(/^https:\/\/thesatinseal\.co\.uk\/?/, '')} target="_blank" rel="noreferrer">View it</a></div>}
         <Field label="Names on the invitation *" hint="Exactly as they should appear, e.g. “Sara & Yusuf” or “Maya’s 30th”" wide><input {...inp('names')} /></Field>
         <Field label="Your wording" hint="Optional. Leave blank and we’ll write something lovely for you to approve. Include any blessing, verse or hosts’ names." wide><textarea {...inp('wording')} rows={3} /></Field>
       </Section>
