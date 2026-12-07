@@ -412,9 +412,9 @@ function DemoModal({ theme, onClose }) {
       <div className="relative m-auto flex w-full max-w-4xl flex-col items-center gap-5 md:flex-row md:justify-center md:gap-12" onClick={e => e.stopPropagation()}>
         <div className="relative aspect-[9/19.5] h-[min(50svh,520px)] md:h-[min(72svh,640px)]">
           <Phone className="h-full w-full">
-            <button className="absolute inset-0 cursor-pointer" onClick={() => setStage(s => Math.min(2, s + 1))} aria-label={hint || 'Invitation'}>
+            <button style={{ containerType: 'inline-size' }} className="absolute inset-0 cursor-pointer" onClick={() => setStage(s => Math.min(2, s + 1))} aria-label={hint || 'Invitation'}>
               <InviteScene theme={t} p={p} className="absolute inset-0" />
-              {hint && <span className="absolute inset-x-0 bottom-[12%] z-20 animate-pulse text-center font-script text-3xl" style={{ color: stage === 0 ? '#fff' : t.c.ink, textShadow: '0 1px 6px rgba(0,0,0,.35)' }}>{hint}</span>}
+              {hint && <span className="absolute inset-x-0 bottom-[12%] z-20 animate-pulse text-center whitespace-nowrap px-2 font-script leading-tight" style={{ fontSize: 'min(30px, 12cqw)', color: stage === 0 ? '#fff' : t.c.ink, textShadow: '0 1px 6px rgba(0,0,0,.35)' }}>{hint}</span>}
             </button>
           </Phone>
         </div>
