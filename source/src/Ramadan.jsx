@@ -66,9 +66,9 @@ function Demo() {
   return (
     <div className="flex flex-col items-center gap-3">
       <div className="relative aspect-[9/19.5] h-[min(62svh,560px)] overflow-hidden rounded-[2.6rem] border-[10px] border-[#140c10] bg-[#140c10] shadow-[0_40px_80px_-30px_rgba(0,0,0,.7)]">
-        <button className="absolute inset-0 cursor-pointer overflow-hidden rounded-[2rem]" onClick={() => setStage(s => Math.min(2, s + 1))} aria-label={hint || 'Invitation'}>
+        <button style={{ containerType: 'inline-size' }} className="absolute inset-0 cursor-pointer overflow-hidden rounded-[2rem]" onClick={() => setStage(s => Math.min(2, s + 1))} aria-label={hint || 'Invitation'}>
           <InviteScene theme={theme} p={p} className="absolute inset-0" />
-          {hint && <span className="absolute inset-x-0 bottom-[12%] z-20 animate-pulse text-center font-script text-3xl" style={{ color: stage === 0 ? '#fff' : theme.c.ink, textShadow: '0 1px 6px rgba(0,0,0,.35)' }}>{hint}</span>}
+          {hint && <span className="absolute inset-x-0 bottom-[12%] z-20 animate-pulse text-center whitespace-nowrap px-2 font-script leading-tight" style={{ fontSize: 'min(30px, 12cqw)', color: stage === 0 ? '#fff' : theme.c.ink, textShadow: '0 1px 6px rgba(0,0,0,.35)' }}>{hint}</span>}
         </button>
       </div>
       <button onClick={() => setStage(0)} className="rounded-full border border-ivory/30 px-5 py-2 text-sm font-semibold text-ivory hover:bg-ivory/10">↺ Replay</button>
