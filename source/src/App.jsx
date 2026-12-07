@@ -2,6 +2,8 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import InviteScene, { EmbossDefs, seg, clamp } from './InviteScene.jsx';
 import { THEMES, OCCASIONS } from './themes.js';
 import Designer from './Designer.jsx';
+import TryIt from './TryIt.jsx';
+import { SharedPreview } from './GuestPreview.jsx';
 import ScrollInvite, { SCROLLS, MUSIC, musicSrc } from './Scroll.jsx';
 import { LiveInvite, GuestList, QrCard } from './Live.jsx';
 import LegalPage from './Legal.jsx';
@@ -196,7 +198,7 @@ function Hero() {
               <p className="mt-4 max-w-md text-[15px] leading-relaxed text-plum/70 md:mt-6 md:text-lg">{s.body}</p>
             </div>
             <div className={`mt-6 flex flex-wrap items-center gap-3 transition-opacity duration-500 md:mt-8 ${step === 0 || step === 4 ? 'opacity-100' : 'pointer-events-none opacity-0 md:opacity-30'}`}>
-              <Button href="#design">Design your own</Button>
+              <Button href="#try">Try it with your names</Button>
               <Button href="#collection" variant="ghost">Explore designs</Button>
               {promoOn() ? <span className="rounded-full bg-plum px-3 py-1.5 text-xs font-semibold text-ivory">Launch offer: <b className="text-gold">{PROMO.salePct}% off</b> until {PROMO.endLabel}</span> : <span className="text-sm text-plum/60">From <b className="text-plum">£{PRICE_FROM}</b></span>}
             </div>
@@ -616,7 +618,7 @@ function How() {
   const ref = useRef(null);
   const p = useScrollProgress(ref);
   const steps = [
-    ['Pick your design', 'Browse the collection and open any live demo. Choose your favourite and your plan.'],
+    ['Design it or pick one', 'Build your own in the studio, or open any live demo in the collection. Then choose your plan.'],
     ['Send your details', 'Names, date, venue, wording and photos. Pick a music track or add extra events if you like.'],
     ['Approve your draft', `We send a private preview within ${TURNAROUND}. Ask for changes until it’s perfect.`],
     ['Share & celebrate', 'Send your link on WhatsApp, text or email, and watch the replies roll in.'],
@@ -775,6 +777,8 @@ export default function App() {
   if (order) return <OrderForm plan={order[1]} source={order[2]} />;
   if (/^#ramadan\/?$/.test(live)) return <RamadanPage />;
   if (scroll) return <ScrollPage id={scroll} />;
+  const see = live.match(/^#see=([\w-]+)/);
+  if (see) return <SharedPreview token={see[1]} />;
   if (studio) return (<><EmbossDefs /><Designer onClose={() => { history.replaceState(null, '', location.pathname + location.search); setStudio(false); scrollTo(0, 0); }} /></>);
   return <Site />;
 }
@@ -791,6 +795,7 @@ function Site() {
       <Nav />
       <main>
         <Hero />
+        <TryIt />
         <Marquee />
         <Collection onOpen={setDemo} />
         <GrandScroll />

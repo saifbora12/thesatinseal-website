@@ -18,6 +18,7 @@ const out = compiler.build([...candidates]);
 const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta name="p:domain_verify" content="3911b0f28ed00acdacde3d5588b3e203"/>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Satin Seal – Interactive digital invitations</title>
