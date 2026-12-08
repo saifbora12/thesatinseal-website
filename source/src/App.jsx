@@ -761,7 +761,7 @@ export default function App() {
   const [scroll, setScroll] = useState(() => location.hash.startsWith('#scroll/') ? location.hash.slice(8) : null);
   const [live, setLive] = useState(() => location.hash);
   useEffect(() => { const on = () => { setStudio(location.hash.startsWith('#design')); setScroll(location.hash.startsWith('#scroll/') ? location.hash.slice(8) : null); setLive(location.hash); }; addEventListener('hashchange', on); return () => removeEventListener('hashchange', on); }, []);
-  const legal = live.match(/^#(privacy|terms|refunds)$/);
+  const legal = live.match(/^#(privacy|terms|refunds|giveaway)$/);
   if (legal) return <LegalPage page={legal[1]} />;
   const partner = live.match(/^#(partners|suppliers)$/);
   if (partner) return <PartnerPage page={partner[1]} />;

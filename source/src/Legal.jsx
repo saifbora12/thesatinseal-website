@@ -175,10 +175,41 @@ function Refunds() {
 }
 
 /* ------------------------------------------------------------------ */
+// Christmas 2026 giveaway terms (#giveaway). Not shown in the policy tabs.
+function Giveaway() {
+  return <>
+    <P>These are the terms for our Christmas 2026 giveaway on Instagram, run with the co-hosts named in the giveaway post.</P>
+    <H>Who can enter</H>
+    <L items={[
+      <><strong>Promoter:</strong> The Satin Seal, a trading name of {OWNER}, {WHERE}.</>,
+      'Open to UK residents aged 18 or over, except the promoter, the co-hosts and their staff and families.',
+      'Free to enter. No purchase is needed.',
+    ]} />
+    <H>How to enter</H>
+    <L items={[
+      'The giveaway opens at 12:30 on 14 December 2026 and closes at 23:59 on 24 December 2026 (UK time). Late entries don’t count.',
+      'Follow the accounts named in the giveaway post, like the post and tag a friend in a comment. Each comment tagging a different friend is one extra entry, up to 10 entries per person.',
+    ]} />
+    <H>The prize and the draw</H>
+    <L items={[
+      'One winner is picked at random from all valid entries on 27 December 2026 and announced in the post’s comments.',
+      'We will message the winner only from @thesatinseal. We will never ask for payment or bank details. If the winner doesn’t reply within 7 days, we pick another winner.',
+      'Prize: one Signature digital invitation (normally £69), for an event before 31 December 2027, plus any co-host prize named in the post, which that co-host provides. There is no cash alternative.',
+    ]} />
+    <H>Other things to know</H>
+    <L items={[
+      'This giveaway is not sponsored, endorsed or run by Instagram, Meta or TikTok.',
+      <>We use entrants’ Instagram usernames only to run the draw. See our <a href="#privacy">privacy policy</a>.</>,
+    ]} />
+  </>;
+}
+
+/* ------------------------------------------------------------------ */
 export const LEGAL = {
   privacy: ['Privacy policy', Privacy],
   terms: ['Terms of service', Terms],
   refunds: ['Cancellations and refunds', Refunds],
+  giveaway: ['Christmas giveaway terms', Giveaway],
 };
 
 export default function LegalPage({ page }) {
@@ -192,10 +223,10 @@ export default function LegalPage({ page }) {
           <span className="font-script text-3xl leading-none">Satin Seal</span>
         </a>
         <nav className="mt-8 flex flex-wrap gap-2 text-sm">
-          {Object.entries(LEGAL).map(([k, [t]]) => <a key={k} href={`#${k}`} className={`rounded-full px-4 py-2 font-semibold ${k === page ? 'bg-plum text-ivory' : 'border border-plum/20 text-plum/75 hover:border-plum/50'}`}>{t}</a>)}
+          {Object.entries(LEGAL).filter(([k]) => k !== 'giveaway' || page === 'giveaway').map(([k, [t]]) => <a key={k} href={`#${k}`} className={`rounded-full px-4 py-2 font-semibold ${k === page ? 'bg-plum text-ivory' : 'border border-plum/20 text-plum/75 hover:border-plum/50'}`}>{t}</a>)}
         </nav>
         <h1 className="mt-10 font-serif text-[clamp(2.4rem,8vw,3.6rem)] font-medium leading-none">{title}</h1>
-        <p className="mt-3 text-sm text-plum/55">Last updated {UPDATED}</p>
+        <p className="mt-3 text-sm text-plum/55">Last updated {page === 'giveaway' ? '8 December 2026' : UPDATED}</p>
         <div className="legal mt-8 leading-relaxed text-plum/80 [&_a]:font-semibold [&_a]:text-plum [&_a]:underline [&_a]:decoration-gold [&_a]:underline-offset-4">
           <Body />
         </div>
