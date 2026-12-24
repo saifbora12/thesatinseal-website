@@ -7,9 +7,9 @@ import React, { useEffect } from 'react';
 const EMAIL = 'thesatinseal@gmail.com';
 const OWNER = 'Saif Bora';
 // Trading address (the law asks for a full postal address).
-const ADDRESS = '9 Faringdon Walk, Bolton, BL3 6XB, United Kingdom';
+const ADDRESS = 'Office 531, Unit 5, 399-405 Oxford Street, Mayfair, London, W1C 2BU, United Kingdom';
 const WHERE = ADDRESS || 'Bolton, Greater Manchester, United Kingdom';
-const UPDATED = '1 December 2026';
+const UPDATED = '24 December 2026';
 const KEEP = '3 months'; // how long after the last event a link stays live
 
 const Mail = () => <a href={`mailto:${EMAIL}`}>{EMAIL}</a>;
