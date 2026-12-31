@@ -11,12 +11,15 @@ The Satin Seal sells interactive digital invitations that guests open on their p
   - `Designer.jsx`: the "design your own" studio at `#design`.
   - `Live.jsx`: real customer invitations at `#i/<code>`, and the host's guest list at `#g/<code>/<hostKey>`.
   - `api.js`: the backend URL (`API`).
+  - `content.js`: plans, prices, add-ons and FAQs, shared by the app and the plain pages.
+- `source/pages.js`: the plain HTML pages for Google and AI assistants (`/wedding-invitations/`, `/nikah-invitations/`, `/party-invitations/`, `/pricing/`, `/faq/`, `/about/`), the homepage's title, structured data and `<noscript>` copy, and the sitemap. Change `UPDATED` when you change the wording.
+- `images/`: demo screenshots for those pages and `share.jpg`, the link preview picture.
 - `404.html`: turns the short links `/i/<code>` and `/g/<code>/<key>` into the hash routes above.
 - `tools/invite-backend/`: the Google Apps Script backend (invitations, RSVPs, guest lists, photos). The README there covers setup and the invitation config format.
 - `tools/laptop-ad/`: the template for the weekly "laptop on a desk" social videos (Playwright frames, then ffmpeg, plus original music).
 
 ## Building
-The build bundles with esbuild, compiles Tailwind v4 and inlines everything into one `index.html`; `source/build.mjs` does it. After building, copy `dist/index.html` to the repo root, commit and push. GitHub Pages updates in about a minute.
+The build bundles with esbuild, compiles Tailwind v4 and inlines everything into one `index.html`; `source/build.mjs` does it. Run it from `source/`. After building, copy everything in `dist/` to the repo root (`cp -r dist/. ..`), delete `dist/`, commit and push. GitHub Pages updates in about a minute.
 
 ## Privacy
 This repo is public. Never commit customer names, dates, venues, photos, emails, guest replies or admin keys. Customer data lives only in the Google Sheet and Drive behind the Apps Script backend. The site only knows random invitation codes.
