@@ -1,3 +1,4 @@
+// Writes dist/index.html (the app), one plain HTML page per entry in pages.js, and dist/sitemap.xml.
 // Bundles React app with esbuild, compiles Tailwind v4, inlines both into dist/index.html
 import { build } from 'esbuild';
 import { compile } from 'tailwindcss';
@@ -15,23 +16,32 @@ const compiler = await compile(css, { base: process.cwd(), loadStylesheet: async
   return { path: p, base: path.dirname(p), content: fs.readFileSync(p, 'utf8') };
 }});
 const out = compiler.build([...candidates]);
+// pages.js shares its prices and answers with the app, so bundle it and load it here.
+fs.mkdirSync('dist', { recursive: true });
+await build({ entryPoints: ['pages.js'], bundle: true, format: 'esm', platform: 'node', jsx: 'automatic', nodePaths: [NM], outfile: 'dist/.pages.mjs', banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" } });
+const pages = await import(path.resolve('dist/.pages.mjs'));
+fs.rmSync('dist/.pages.mjs');
 const html = `<!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta name="p:domain_verify" content="3911b0f28ed00acdacde3d5588b3e203"/>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Satin Seal – Interactive digital invitations</title>
-<meta name="description" content="Interactive digital invitations for weddings, Nikah, Eid, birthdays, New Year and every celebration. Break the seal, untie the ribbon, reveal the moment.">
+${pages.homeHead()}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&family=Pinyon+Script&family=Great+Vibes&family=Parisienne&family=Playfair+Display:ital@0;1&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>${out}</style>
 </head>
 <body>
 <div id="root"></div>
+${pages.homeNoscript()}
 <script>${js.replace(/<\/script/gi, '<\\/script')}</script>
 </body>
 </html>`;
-fs.mkdirSync('dist', { recursive: true });
 fs.writeFileSync('dist/index.html', html);
+for (const g of pages.PAGES) {
+  fs.mkdirSync(`dist/${g.slug}`, { recursive: true });
+  fs.writeFileSync(`dist/${g.slug}/index.html`, pages.renderPage(g));
+}
+fs.writeFileSync('dist/sitemap.xml', pages.sitemap());
 console.log('built', (html.length / 1024).toFixed(0) + 'KB', 'css', (out.length/1024).toFixed(0)+'KB');
